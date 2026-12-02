@@ -872,6 +872,64 @@
     ]
   };
 
+  // Reincarnation-only: "Traces" — fragments of the body's previous life,
+  // surfaced by total daily-task completions in this realm rather than an
+  // unbroken streak (see realmTaskCounts in useDailyTasks). Unlike the
+  // streak-gated VISIONS above, a missed day never costs you a fragment —
+  // only quitting the realm entirely does, which matches "the soil
+  // forgives, slowly" better than a streak would.
+  var EARTH_TRACES = [
+    { need: 2,
+      en: "A scar under your ribs you don't remember earning.",
+      ja: "覚えのない傷跡が、肋骨の下にある。",
+      ko: "기억에 없는 흉터가, 갈비뼈 아래에 있다." },
+    { need: 4,
+      en: "You flinch at a word you've never been called — someone else was.",
+      ja: "呼ばれたことのない言葉に、あなたはたじろぐ——それは誰か他の者が呼ばれていた言葉だ。",
+      ko: "불려본 적 없는 말에, 당신은 움찔한다 — 그것은 다른 누군가가 불렸던 말이다." },
+    { need: 6,
+      en: "A language surfaces in your sleep that you don't speak awake.",
+      ja: "目覚めている時には話せない言語が、眠りの中で浮かび上がる。",
+      ko: "깨어 있을 때는 말할 수 없는 언어가, 잠든 사이에 떠오른다." },
+    { need: 9,
+      en: "A street you've never walked still knows which way you'd turn.",
+      ja: "歩いたことのない道が、あなたがどちらに曲がるかをまだ知っている。",
+      ko: "걸어본 적 없는 길이, 당신이 어느 쪽으로 돌지를 아직 알고 있다." },
+    { need: 12,
+      en: "Your hands know a knot, a stitch, a chord — taught by no one you remember.",
+      ja: "あなたの手は、結び目や縫い方、和音を知っている——覚えのある誰にも教わっていないのに。",
+      ko: "당신의 손은 매듭과, 바느질과, 화음을 알고 있다 — 기억나는 누구에게도 배운 적 없이." },
+    { need: 16,
+      en: "Somewhere under all of it, a name that isn't yours is still faintly spelled.",
+      ja: "そのすべての下のどこかに、あなたのものではない名前が、まだかすかに刻まれている。",
+      ko: "그 모든 것 아래 어딘가에, 당신의 것이 아닌 이름이, 아직 희미하게 새겨져 있다." }
+  ];
+
+  // Heaven-only: the light's reply when a visitor leaves a name with it
+  // (see KeepNameScreen / addKeptName). Cycled deterministically by how
+  // many names that account has already left, so the same visitor sees
+  // the set rotate rather than repeating the first line forever.
+  var HEAVEN_KEPT_ANSWERS = [
+    { en: "Kept. Not reread, not graded — just kept, the way everything here is.",
+      ja: "保たれた。読み返されることも、評価されることもなく——ただ保たれる。ここにあるすべてがそうであるように。",
+      ko: "간직되었다. 다시 읽히지도, 평가받지도 않고 — 그저 간직된다. 이곳의 모든 것이 그러하듯." },
+    { en: "The light doesn't ask why. It just makes room.",
+      ja: "光は理由を問わない。ただ、場所を空けるだけだ。",
+      ko: "빛은 이유를 묻지 않는다. 그저 자리를 내어줄 뿐이다." },
+    { en: "Somewhere, something that used to be heavier just got a little lighter.",
+      ja: "どこかで、かつて重かった何かが、少しだけ軽くなった。",
+      ko: "어딘가에서, 전에는 무거웠던 무언가가 조금 가벼워졌다." },
+    { en: "It won't be spoken again. It also won't be forgotten.",
+      ja: "それは二度と口にされない。だが、忘れられることもない。",
+      ko: "그것은 다시 입 밖에 나오지 않을 것이다. 그러나 잊히지도 않을 것이다." },
+    { en: "You didn't have to explain it. That was the point.",
+      ja: "説明する必要はなかった。それこそが大切なことだった。",
+      ko: "설명할 필요는 없었다. 그것이 중요한 점이었다." },
+    { en: "Filed next to all the others nobody else will ever read.",
+      ja: "他の誰も決して読むことのない、他のすべてと並べて保管された。",
+      ko: "다른 누구도 결코 읽지 않을, 다른 모든 것들 곁에 보관되었다." }
+  ];
+
   function dateKey(offsetDays){
     var d = new Date();
     if(offsetDays) d.setDate(d.getDate() + offsetDays);
@@ -910,15 +968,25 @@
 
   // Shared with App (not just the Tasks screen) so points earned here can
   // actually pay for moving to a different door.
+  var EMPTY_REALM_COUNTS = { heaven:0, earth:0, hell:0 };
+
   function useDailyTasks(accountId){
     var dbRef = useRef(null);
-    var _s = useState({ streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], resolvedFor:null });
+    var _s = useState({
+      streak:0, points:0, lastCompletedDate:null, unlockedVisions:[],
+      realmTaskCounts: EMPTY_REALM_COUNTS, viewedTraceCount:0,
+      ledger:[], keptNames:[], lastKeptNameDate:null, resolvedFor:null
+    });
     var state = _s[0], setState = _s[1];
     var loaded = !accountId || state.resolvedFor === accountId;
 
     useEffect(function(){
       if(!accountId){
-        setState(function(s){ return Object.assign({}, s, { streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], resolvedFor:null }); });
+        setState(function(s){ return Object.assign({}, s, {
+          streak:0, points:0, lastCompletedDate:null, unlockedVisions:[],
+          realmTaskCounts: EMPTY_REALM_COUNTS, viewedTraceCount:0,
+          ledger:[], keptNames:[], lastKeptNameDate:null, resolvedFor:null
+        }); });
         return;
       }
       var cancelled = false;
@@ -938,6 +1006,11 @@
             points: (found && found.points) || 0,
             lastCompletedDate: (found && found.lastCompletedDate) || null,
             unlockedVisions: (found && found.unlockedVisions) || [],
+            realmTaskCounts: Object.assign({}, EMPTY_REALM_COUNTS, found && found.realmTaskCounts),
+            viewedTraceCount: (found && found.viewedTraceCount) || 0,
+            ledger: (found && found.ledger) || [],
+            keptNames: (found && found.keptNames) || [],
+            lastKeptNameDate: (found && found.lastKeptNameDate) || null,
             resolvedFor: accountId
           });
         }
@@ -959,21 +1032,29 @@
           newVision = visionKey;
         }
       }
+      var nextCounts = Object.assign({}, EMPTY_REALM_COUNTS, state.realmTaskCounts);
+      nextCounts[realmKey] = (nextCounts[realmKey] || 0) + 1;
+      var newTrace = realmKey === "earth" && EARTH_TRACES.some(function(t){ return t.need === nextCounts.earth; });
       var ns = dbRef.current;
       if(ns){
         try{
           // A full set(), not update() — matches the existing shape of this
           // doc, so every field this doc holds has to be listed here or it
-          // gets dropped, unlockedVisions included.
+          // gets dropped, unlockedVisions (and the newer ledger/keptNames/
+          // realmTaskCounts fields) included.
           await ns.doc("dailytasks/" + accountId).set({
-            realm: realmKey, streak: nextStreak, points: nextPoints, lastCompletedDate: today, unlockedVisions: nextUnlocked
+            realm: realmKey, streak: nextStreak, points: nextPoints, lastCompletedDate: today, unlockedVisions: nextUnlocked,
+            realmTaskCounts: nextCounts, viewedTraceCount: state.viewedTraceCount,
+            ledger: state.ledger, keptNames: state.keptNames, lastKeptNameDate: state.lastKeptNameDate
           });
         }catch(e){
           return { ok:false };
         }
       }
-      setState(function(s){ return Object.assign({}, s, { streak:nextStreak, points:nextPoints, lastCompletedDate:today, unlockedVisions:nextUnlocked }); });
-      return { ok:true, newVision: newVision };
+      setState(function(s){ return Object.assign({}, s, {
+        streak:nextStreak, points:nextPoints, lastCompletedDate:today, unlockedVisions:nextUnlocked, realmTaskCounts:nextCounts
+      }); });
+      return { ok:true, newVision: newVision, newTrace: newTrace };
     }
 
     async function spend(amount){
@@ -991,7 +1072,69 @@
       return { ok:true };
     }
 
-    return { state: Object.assign({}, state, { loaded:loaded }), markDone: markDone, spend: spend };
+    // Hell's Ledger — a free-form, unlimited personal confession log. Uses
+    // set(..., {merge:true}) rather than update() so it works even for an
+    // account that has never completed a daily task yet (no dailytasks
+    // doc created at all), unlike markDone's full set() above.
+    async function addLedgerEntry(text){
+      var trimmed = (text || "").trim().slice(0, 160);
+      if(!accountId || !trimmed) return { ok:false };
+      var nextLedger = state.ledger.concat([{ date: dateKey(0), text: trimmed }]);
+      var ns = dbRef.current || await getDb();
+      dbRef.current = ns;
+      if(ns){
+        try{
+          await ns.doc("dailytasks/" + accountId).set({ ledger: nextLedger }, { merge:true });
+        }catch(e){
+          return { ok:false };
+        }
+      }
+      setState(function(s){ return Object.assign({}, s, { ledger:nextLedger }); });
+      return { ok:true };
+    }
+
+    // Heaven's "leave a name with the light" — once per calendar day,
+    // same cadence as the daily task but tracked separately since it's
+    // its own ritual, not the generic wellness task.
+    async function addKeptName(name){
+      var trimmed = (name || "").trim().slice(0, 40);
+      if(!accountId || !trimmed) return { ok:false };
+      if(state.lastKeptNameDate === dateKey(0)) return { ok:false, reason:"already" };
+      var answerIdx = state.keptNames.length % HEAVEN_KEPT_ANSWERS.length;
+      var nextKept = state.keptNames.concat([{ date: dateKey(0), name: trimmed, answerIdx: answerIdx }]);
+      var ns = dbRef.current || await getDb();
+      dbRef.current = ns;
+      if(ns){
+        try{
+          await ns.doc("dailytasks/" + accountId).set({ keptNames: nextKept, lastKeptNameDate: dateKey(0) }, { merge:true });
+        }catch(e){
+          return { ok:false };
+        }
+      }
+      setState(function(s){ return Object.assign({}, s, { keptNames:nextKept, lastKeptNameDate: dateKey(0) }); });
+      return { ok:true, answerIdx: answerIdx };
+    }
+
+    // Marks every Trace currently unlocked (by realmTaskCounts.earth) as
+    // seen, clearing the "new" dot on the nav button — mirrors
+    // handleOpenVisions clearing hasNewVision, but persisted, since Traces
+    // has no in-memory-only equivalent of that flag.
+    async function markTracesViewed(){
+      var count = EARTH_TRACES.filter(function(t){ return (state.realmTaskCounts.earth || 0) >= t.need; }).length;
+      if(count <= state.viewedTraceCount || !accountId) return;
+      var ns = dbRef.current || await getDb();
+      dbRef.current = ns;
+      if(ns){
+        try{ await ns.doc("dailytasks/" + accountId).set({ viewedTraceCount: count }, { merge:true }); }catch(e){}
+      }
+      setState(function(s){ return Object.assign({}, s, { viewedTraceCount:count }); });
+    }
+
+    return {
+      state: Object.assign({}, state, { loaded:loaded }),
+      markDone: markDone, spend: spend,
+      addLedgerEntry: addLedgerEntry, addKeptName: addKeptName, markTracesViewed: markTracesViewed
+    };
   }
 
   // Door-opening sound, synthesized entirely with the Web Audio API — no
@@ -1897,6 +2040,13 @@
           biLabel("Explore →", "探索する →", "탐험하기 →")),
         h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onOpenLore },
           biLabel(realm.name + " lore →", realm.nameJa + "の伝承 →", realm.nameKo + "의 전승 →")),
+        props.doorKey === "hell" ? h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onOpenLedger },
+          biLabel("The Ledger →", "台帳 →", "장부 →")) : null,
+        props.doorKey === "earth" ? h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onOpenTraces },
+          h("span", { className:"btn-en" }, "Traces →", props.hasNewTrace ? h("span", { className:"vision-nav-dot" }) : null),
+          h("span", { className:"btn-sub" }, "痕跡 → ・ 흔적 →")) : null,
+        props.doorKey === "heaven" ? h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onOpenKeepName },
+          biLabel("Leave a name →", "名を残す →", "이름을 남기다 →")) : null,
         h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onOpenVisions },
           h("span", { className:"btn-en" }, "Memories", props.hasNewVision ? h("span", { className:"vision-nav-dot" }) : null),
           h("span", { className:"btn-sub" }, "記憶 ・ 기억")),
@@ -2924,6 +3074,194 @@
     );
   }
 
+  // Hell-only: a free-form, unlimited personal confession log — the
+  // narrative payoff for the day-7 vision ("A Voice You Owe"), which
+  // promises something in the fire just wants to be heard once. Nothing
+  // here is reviewed or shown to anyone else; it's kept, not fixed.
+  function LedgerScreen(props){
+    var _text = useState("");
+    var text = _text[0], setText = _text[1];
+    var _status = useState("idle");
+    var status = _status[0], setStatus = _status[1];
+    var entries = props.ledger.slice().reverse();
+
+    async function submit(e){
+      e.preventDefault();
+      var trimmed = text.trim();
+      if(!trimmed || status === "sending") return;
+      setStatus("sending");
+      var result = await props.onAdd(trimmed);
+      if(result && result.ok){
+        setText("");
+        setStatus("sent");
+      }else{
+        setStatus("error");
+      }
+    }
+
+    return h("div", null,
+      h("div", { className:"q-eyebrow" }, "Hell · the ledger"),
+      h(Sub, { ja:"地獄・台帳", ko:"지옥 · 장부" }),
+      h("h2", { className:"q-heading" }, "What you hand the fire, it keeps."),
+      h(Sub, { ja:"炎に手渡したものを、それは保つ。", ko:"불꽃에 건넨 것을, 그것은 간직한다." }),
+      h("p", { className:"q-tagline" },
+        "Write something down — a confession, a complaint, a name you owe an apology. The fire doesn't fix it. It just keeps it close, and doesn't make you say it twice."
+      ),
+      h(Sub, {
+        ja: "何か書き留めよう——告白でも、不満でも、謝らなければならない相手の名前でも。炎はそれを直してはくれない。ただ、それを近くに留めておくだけだ。そして、二度言わせたりはしない。",
+        ko: "무언가를 적어보세요 — 고백이든, 불만이든, 사과해야 할 누군가의 이름이든. 불꽃은 그것을 고쳐주지 않습니다. 그저 가까이 간직할 뿐입니다. 그리고 두 번 말하게 하지 않습니다."
+      }),
+      h("form", { className:"lore-form", onSubmit: submit },
+        h("textarea", {
+          className:"lore-input", maxLength:160, rows:3,
+          placeholder: "What burns. / 燃えているもの。 / 타고 있는 것.",
+          value: text, onChange: function(e){ setText(e.target.value); }
+        }),
+        h("div", { className:"lore-actions" },
+          h("button", { className:"q-btn primary bi", type:"submit", disabled: status === "sending" || !text.trim() },
+            status === "sending"
+              ? biLabel("Adding…", "追加中…", "추가 중…")
+              : biLabel("Add to the ledger", "台帳に加える", "장부에 추가하다")),
+          h("button", { className:"q-btn ghost bi", type:"button", onClick: props.onBack }, biLabel("Back", "戻る", "뒤로"))
+        ),
+        status === "error" ? h("p", { className:"lore-note error" },
+          "Couldn't save that — try again.  ·  保存できませんでした——もう一度お試しください。  ·  저장할 수 없었습니다 — 다시 시도해주세요."
+        ) : null
+      ),
+      h("div", { className:"lore-list" },
+        entries.length === 0 ? h("p", { className:"lore-empty" },
+          "Nothing in the ledger yet.  ·  まだ台帳には何もない。  ·  아직 장부에는 아무것도 없다."
+        ) : null,
+        entries.map(function(entry, i){
+          return h("div", { className:"lore-item", key: i },
+            h("p", null, entry.text),
+            h("span", { className:"lore-author" }, entry.date)
+          );
+        })
+      )
+    );
+  }
+
+  // Reincarnation-only: progressively surfaced fragments of the body's
+  // previous life (see EARTH_TRACES). Gated by total task completions in
+  // this realm, not the streak — missing a day never costs a fragment.
+  function TracesScreen(props){
+    var realm = REALMS.earth;
+    var count = props.realmTaskCounts.earth || 0;
+
+    useEffect(function(){ props.onViewed(); }, []);
+
+    return h("div", null,
+      h("div", { className:"q-eyebrow" }, realm.name + " · traces"),
+      h(Sub, { ja: realm.nameJa + "・痕跡", ko: realm.nameKo + " · 흔적" }),
+      h("h2", { className:"q-heading" }, "What the body already knew."),
+      h(Sub, { ja:"体がすでに知っていたこと。", ko:"몸이 이미 알고 있던 것." }),
+      h("p", { className:"q-tagline" },
+        "Keep doing the work, and the body you were given starts letting slip who held it before you. Nothing here depends on an unbroken streak — the soil doesn't punish a missed day, only the stillness of giving up entirely."
+      ),
+      h(Sub, {
+        ja: "作業を続けていれば、与えられたこの体は、あなたより前にそれを使っていた者のことを少しずつ漏らし始める。これは連続記録に依存しない——土は一日休んだことを罰しない。罰するのは、完全にやめてしまうことだけだ。",
+        ko: "계속 그 일을 해나가면, 당신에게 주어진 이 몸은 당신보다 먼저 그것을 지녔던 이의 흔적을 조금씩 흘리기 시작합니다. 이것은 연속 기록에 좌우되지 않습니다 — 흙은 하루 거른 것을 벌하지 않습니다. 벌하는 것은 오직 완전히 포기하는 것뿐입니다."
+      }),
+      h("div", { className:"vision-list", style:{ marginTop:"24px" } },
+        EARTH_TRACES.map(function(t, i){
+          var unlocked = count >= t.need;
+          return h("div", { key: i, className:"vision-item" + (unlocked ? " unlocked" : " locked") },
+            h("span", { className:"vision-day" }, unlocked ? "trace " + (i + 1) : (t.need - count) + " more to go"),
+            unlocked
+              ? [ h("p", { key:"b" }, t.en), h(Sub, { key:"bs", ja:t.ja, ko:t.ko }) ]
+              : [ h("h3", { key:"t" }, "Not yet surfaced"), h(Sub, { key:"ts", ja:"まだ浮かび上がっていない", ko:"아직 떠오르지 않았다" }) ]
+          );
+        })
+      ),
+      h("div", { className:"q-actions", style:{ marginTop:"24px" } },
+        h("button", { className:"q-btn ghost bi", type:"button", onClick: props.onBack }, biLabel("Back", "戻る", "뒤로"))
+      )
+    );
+  }
+
+  // Heaven-only: once a day, leave a name/word with the light and get
+  // back one of its own short, unexplained answers — a growing, private
+  // journal the day-3 vision ("the light lets old names through") and
+  // day-30 vision ("kept... gently, permanently, without comment") both
+  // already promised was happening somewhere.
+  function KeepNameScreen(props){
+    var _name = useState("");
+    var name = _name[0], setName = _name[1];
+    var _status = useState("idle");
+    var status = _status[0], setStatus = _status[1];
+    var _lastAnswer = useState(null);
+    var lastAnswer = _lastAnswer[0], setLastAnswer = _lastAnswer[1];
+    var alreadyToday = props.lastKeptNameDate === dateKey(0);
+    var entries = props.keptNames.slice().reverse();
+
+    async function submit(e){
+      e.preventDefault();
+      var trimmed = name.trim();
+      if(!trimmed || status === "sending" || alreadyToday) return;
+      setStatus("sending");
+      var result = await props.onAdd(trimmed);
+      if(result && result.ok){
+        setName("");
+        setLastAnswer(HEAVEN_KEPT_ANSWERS[result.answerIdx]);
+        setStatus("sent");
+      }else{
+        setStatus(result && result.reason === "already" ? "already" : "error");
+      }
+    }
+
+    return h("div", null,
+      h("div", { className:"q-eyebrow" }, "Heaven · leave a name"),
+      h(Sub, { ja:"天国・名を残す", ko:"천국 · 이름을 남기다" }),
+      h("h2", { className:"q-heading" }, "The light lets old names through. Give it one."),
+      h(Sub, { ja:"光は古い名前を通す。一つ、渡してみよう。", ko:"빛은 오래된 이름을 흘려보낸다. 하나를, 건네보세요." }),
+      h("p", { className:"q-tagline" },
+        "A name you don't say anymore. A word for someone you were. Leave it here, once a day — the light keeps it, gently, permanently, without comment, and answers back in its own way."
+      ),
+      h(Sub, {
+        ja: "もう口にしない名前。かつての自分を指す言葉。一日に一度、ここに置いていこう——光はそれを、優しく、永遠に、何も言わずに保ち、その代わりに、光自身のやり方で応える。",
+        ko: "더 이상 부르지 않는 이름. 과거의 당신을 가리키는 말. 하루에 한 번, 여기에 남겨두세요 — 빛은 그것을 부드럽게, 영원히, 아무 말 없이 간직하고, 대신 자신만의 방식으로 대답합니다."
+      }),
+      h("form", { className:"lore-form", onSubmit: submit },
+        h("input", {
+          className:"lore-input", type:"text", maxLength:40,
+          placeholder: "A name to leave. / 残す名前。 / 남길 이름.",
+          value: name, onChange: function(e){ setName(e.target.value); },
+          disabled: alreadyToday
+        }),
+        h("div", { className:"lore-actions" },
+          h("button", { className:"q-btn primary bi", type:"submit", disabled: status === "sending" || !name.trim() || alreadyToday },
+            status === "sending"
+              ? biLabel("Leaving it…", "預けています…", "맡기는 중…")
+              : biLabel("Leave it with the light", "光に預ける", "빛에게 맡기다")),
+          h("button", { className:"q-btn ghost bi", type:"button", onClick: props.onBack }, biLabel("Back", "戻る", "뒤로"))
+        ),
+        alreadyToday ? h("p", { className:"lore-note" },
+          "The light has already taken something from you today. Come back tomorrow.  ·  光は今日すでに何かをあなたから受け取った。明日また来よう。  ·  빛은 오늘 이미 당신에게서 무언가를 받았습니다. 내일 다시 오세요."
+        ) : null,
+        status === "error" ? h("p", { className:"lore-note error" },
+          "Couldn't save that — try again.  ·  保存できませんでした——もう一度お試しください。  ·  저장할 수 없었습니다 — 다시 시도해주세요."
+        ) : null,
+        status === "sent" && lastAnswer ? h("p", { className:"lore-note" },
+          lastAnswer.en + "  ·  " + lastAnswer.ja + "  ·  " + lastAnswer.ko
+        ) : null
+      ),
+      h("div", { className:"lore-list" },
+        entries.length === 0 ? h("p", { className:"lore-empty" },
+          "No names left with the light yet.  ·  まだ光に残した名前はない。  ·  아직 빛에게 남긴 이름이 없다."
+        ) : null,
+        entries.map(function(entry, i){
+          var answer = HEAVEN_KEPT_ANSWERS[entry.answerIdx] || HEAVEN_KEPT_ANSWERS[0];
+          return h("div", { className:"lore-item", key: i },
+            h("p", null, "“" + entry.name + "”"),
+            h("p", { style:{ marginTop:"6px", color:"var(--ink-faint)", fontSize:"0.82rem" } }, answer.en),
+            h("span", { className:"lore-author" }, entry.date)
+          );
+        })
+      )
+    );
+  }
+
   function QuestionScreen(props){
     var realm = REALMS[props.doorKey] || REALMS.earth;
     var others = DOORS.filter(function(d){ return d.key !== props.doorKey; });
@@ -2967,6 +3305,10 @@
         onOpenExplore: props.onOpenExplore,
         onOpenVisions: props.onOpenVisions,
         hasNewVision: props.hasNewVision,
+        onOpenLedger: props.onOpenLedger,
+        onOpenTraces: props.onOpenTraces,
+        hasNewTrace: props.hasNewTrace,
+        onOpenKeepName: props.onOpenKeepName,
         onDonate: props.onDonate,
         onTip: props.onTip,
         onManageSubscription: props.onManageSubscription
@@ -2983,6 +3325,28 @@
         key: "visions-" + props.accountId,
         doorKey: key,
         unlockedVisions: props.unlockedVisions,
+        onBack: props.onBackToCharacter
+      });
+    }else if(props.gamePhase === "ledger"){
+      content = h(LedgerScreen, {
+        key: "ledger-" + props.accountId,
+        ledger: props.dailyTasksState.ledger,
+        onAdd: props.onAddLedgerEntry,
+        onBack: props.onBackToCharacter
+      });
+    }else if(props.gamePhase === "traces"){
+      content = h(TracesScreen, {
+        key: "traces-" + props.accountId,
+        realmTaskCounts: props.dailyTasksState.realmTaskCounts,
+        onViewed: props.onViewedTraces,
+        onBack: props.onBackToCharacter
+      });
+    }else if(props.gamePhase === "keepname"){
+      content = h(KeepNameScreen, {
+        key: "keepname-" + props.accountId,
+        keptNames: props.dailyTasksState.keptNames,
+        lastKeptNameDate: props.dailyTasksState.lastKeptNameDate,
+        onAdd: props.onAddKeptName,
         onBack: props.onBackToCharacter
       });
     }else if(props.gamePhase === "tasks"){
@@ -3060,6 +3424,16 @@
     var doors = useDoorsDb(account ? account.id : null);
     var dailyTasks = useDailyTasks(account ? account.id : null);
     var redirectTimer = useRef(null);
+
+    // Derived, not stored — unlike hasNewVision, there's no single unlock
+    // moment to latch onto (a Trace can cross its threshold mid-session
+    // without the visitor ever opening the Tasks screen), so this just
+    // compares the current unlocked count against the persisted
+    // viewedTraceCount every render.
+    var earthUnlockedTraceCount = EARTH_TRACES.filter(function(t){
+      return (dailyTasks.state.realmTaskCounts.earth || 0) >= t.need;
+    }).length;
+    var hasNewTrace = earthUnlockedTraceCount > (dailyTasks.state.viewedTraceCount || 0);
 
     useEffect(function(){
       if(!checkoutStatus) return;
@@ -3224,7 +3598,20 @@
     }
     function handleBackToExplore(){ setGamePhase("explore"); }
     function handleOpenVisions(){ setHasNewVision(false); setGamePhase("visions"); }
+    function handleOpenLedger(){ setGamePhase("ledger"); }
+    function handleOpenTraces(){ setGamePhase("traces"); }
+    function handleOpenKeepName(){ setGamePhase("keepname"); }
     function handleBackToCharacter(){ setGamePhase("character"); }
+    async function handleAddLedgerEntry(text){
+      var result = await dailyTasks.addLedgerEntry(text);
+      if(result && result.ok) trackEvent("add_ledger_entry", { door: doors.state.myChoice });
+      return result;
+    }
+    async function handleAddKeptName(name){
+      var result = await dailyTasks.addKeptName(name);
+      if(result && result.ok) trackEvent("add_kept_name", { door: doors.state.myChoice });
+      return result;
+    }
     async function handleMarkDone(){
       var result = await dailyTasks.markDone(doors.state.myChoice, dateKey(0));
       if(result && result.ok){
@@ -3232,6 +3619,9 @@
         if(result.newVision){
           trackEvent("unlock_vision", { vision: result.newVision });
           setHasNewVision(true);
+        }
+        if(result.newTrace){
+          trackEvent("unlock_trace", { door: doors.state.myChoice });
         }
       }
       return result;
@@ -3349,6 +3739,7 @@
         dailyTasksState: dailyTasks.state,
         unlockedVisions: dailyTasks.state.unlockedVisions,
         hasNewVision: hasNewVision,
+        hasNewTrace: hasNewTrace,
         onSatisfied: handleSatisfied,
         onEscape: handleEscape,
         onExit: handleExit,
@@ -3356,6 +3747,12 @@
         onOpenTasks: handleOpenTasks,
         onOpenExplore: handleOpenExplore,
         onOpenVisions: handleOpenVisions,
+        onOpenLedger: handleOpenLedger,
+        onOpenTraces: handleOpenTraces,
+        onOpenKeepName: handleOpenKeepName,
+        onAddLedgerEntry: handleAddLedgerEntry,
+        onAddKeptName: handleAddKeptName,
+        onViewedTraces: dailyTasks.markTracesViewed,
         onBackToCharacter: handleBackToCharacter,
         explore3dMarkerIdx: explore3dMarkerIdx,
         onEnterGame: handleEnterGame,
