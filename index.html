@@ -872,6 +872,34 @@
     ]
   };
 
+  // Arrival narrative — one per realm, the first entry in that realm's
+  // Memories ladder (see VISIONS above). Where VISIONS rewards staying,
+  // this fills the gap right before it: the moment a door is actually
+  // confirmed had no narrative payoff at all until now, just a straight
+  // cut to the character screen. Unlocked immediately on first confirming
+  // that realm (see markArrivalSeen in useDailyTasks) — permanent, like a
+  // vision, but earned by committing rather than by enduring.
+  var ARRIVALS = {
+    heaven: {
+      title: "The Climb You Don't Remember", titleJa: "覚えのない上昇", titleKo: "기억나지 않는 오름",
+      en: "There's no memory of the climb — only this: your eyes open and there is nowhere left to climb to. The light here doesn't introduce itself. It simply assumes you've always been standing in it, and after a while, so do you.",
+      ja: "登った記憶はない——あるのはこれだけだ。目を開けると、もう登る場所は残っていない。この光は自己紹介をしない。あなたがずっとこの光の中に立っていたことを、ただそう決めてかかっているだけだ。そしてしばらくすると、あなたもそう思い始める。",
+      ko: "오른 기억은 없다 — 있는 것은 이것뿐이다. 눈을 뜨면 더 이상 오를 곳이 남아 있지 않다. 이곳의 빛은 자신을 소개하지 않는다. 그저 당신이 늘 이 빛 속에 서 있었다고 여길 뿐이다. 그리고 얼마 지나지 않아, 당신도 그렇게 믿게 된다."
+    },
+    earth: {
+      title: "A Body That Isn't New", titleJa: "新しくはない体", titleKo: "새것이 아닌 몸",
+      en: "You wake mid-breath, already inside a body you didn't choose and can't yet move correctly — fingers that answer a half-second late, lungs that remember air before you do. The soil doesn't welcome you. It just hands you the body back and steps away.",
+      ja: "息の途中で目覚める。すでに、自分では選んでいない体の中にいて、まだうまく動かすことができない——半秒遅れて答える指、あなたより先に空気を覚えている肺。土はあなたを迎え入れたりしない。ただこの体を返すように手渡し、後ろに下がるだけだ。",
+      ko: "숨을 쉬는 중에 깨어난다. 이미 당신이 선택하지 않은 몸 안에 있고, 아직 제대로 움직일 수 없다 — 반 박자 늦게 반응하는 손가락, 당신보다 먼저 공기를 기억하는 폐. 흙은 당신을 반기지 않는다. 그저 이 몸을 돌려주듯 건네고는, 뒤로 물러설 뿐이다."
+    },
+    hell: {
+      title: "Already Known", titleJa: "すでに知られていた", titleKo: "이미 알려진",
+      en: "The fire has your name before you do anything to earn it spoken. It doesn't ask who you were. It already decided, somewhere before you fell, and it has been waiting here, burning that decision into shape, since before you arrived.",
+      ja: "炎はあなたが何もしないうちから、すでにあなたの名を知っている。あなたが何者だったかを尋ねることはない。それはあなたが堕ちるよりも前に、どこかで既に決めていた。そしてあなたが到着する前から、ここでその決定を形に焼き付けながら、ずっと待っていたのだ。",
+      ko: "불꽃은 당신이 아무것도 하기 전부터 이미 당신의 이름을 알고 있다. 당신이 누구였는지 묻지 않는다. 그것은 당신이 떨어지기도 전에, 어딘가에서 이미 결정을 내렸다. 그리고 당신이 도착하기 전부터, 그 결정을 형태로 태워 새기며 이곳에서 계속 기다리고 있었다."
+    }
+  };
+
   function dateKey(offsetDays){
     var d = new Date();
     if(offsetDays) d.setDate(d.getDate() + offsetDays);
@@ -912,13 +940,13 @@
   // actually pay for moving to a different door.
   function useDailyTasks(accountId){
     var dbRef = useRef(null);
-    var _s = useState({ streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], resolvedFor:null });
+    var _s = useState({ streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], seenArrivals:[], resolvedFor:null });
     var state = _s[0], setState = _s[1];
     var loaded = !accountId || state.resolvedFor === accountId;
 
     useEffect(function(){
       if(!accountId){
-        setState(function(s){ return Object.assign({}, s, { streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], resolvedFor:null }); });
+        setState(function(s){ return Object.assign({}, s, { streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], seenArrivals:[], resolvedFor:null }); });
         return;
       }
       var cancelled = false;
@@ -938,6 +966,7 @@
             points: (found && found.points) || 0,
             lastCompletedDate: (found && found.lastCompletedDate) || null,
             unlockedVisions: (found && found.unlockedVisions) || [],
+            seenArrivals: (found && found.seenArrivals) || [],
             resolvedFor: accountId
           });
         }
@@ -964,9 +993,10 @@
         try{
           // A full set(), not update() — matches the existing shape of this
           // doc, so every field this doc holds has to be listed here or it
-          // gets dropped, unlockedVisions included.
+          // gets dropped, unlockedVisions and seenArrivals included.
           await ns.doc("dailytasks/" + accountId).set({
-            realm: realmKey, streak: nextStreak, points: nextPoints, lastCompletedDate: today, unlockedVisions: nextUnlocked
+            realm: realmKey, streak: nextStreak, points: nextPoints, lastCompletedDate: today,
+            unlockedVisions: nextUnlocked, seenArrivals: state.seenArrivals
           });
         }catch(e){
           return { ok:false };
@@ -991,7 +1021,28 @@
       return { ok:true };
     }
 
-    return { state: Object.assign({}, state, { loaded:loaded }), markDone: markDone, spend: spend };
+    // Marks a realm's one-time Arrival narrative (see ARRIVALS) as seen,
+    // the moment that realm's door is freshly confirmed. Merge-write (not
+    // the full-shape set() markDone uses above) since this can land before
+    // a dailytasks/{accountId} doc exists at all — merge creates it with
+    // just this field rather than requiring every other field up front.
+    async function markArrivalSeen(realmKey){
+      if(!accountId || state.seenArrivals.indexOf(realmKey) !== -1) return { ok:true, isNew:false };
+      var nextSeen = state.seenArrivals.concat([realmKey]);
+      var ns = dbRef.current || await getDb();
+      dbRef.current = ns;
+      if(ns){
+        try{
+          await ns.doc("dailytasks/" + accountId).set({ seenArrivals: nextSeen }, { merge:true });
+        }catch(e){
+          return { ok:false, isNew:false };
+        }
+      }
+      setState(function(s){ return Object.assign({}, s, { seenArrivals:nextSeen }); });
+      return { ok:true, isNew:true };
+    }
+
+    return { state: Object.assign({}, state, { loaded:loaded }), markDone: markDone, spend: spend, markArrivalSeen: markArrivalSeen };
   }
 
   // Door-opening sound, synthesized entirely with the Web Audio API — no
@@ -2879,14 +2930,16 @@
       h(Sub, { ja:"記憶", ko:"기억" }),
       h("h2", { className:"q-heading" }, "What staying has shown you."),
       h(Sub, { ja:"留まり続けたことが、あなたに見せたもの。", ko:"머물러 온 시간이 당신에게 보여준 것." }),
-      h("p", { className:"q-tagline" }, "Each realm reveals more of itself the longer you keep your streak there. Once seen, a vision is yours to keep."),
+      h("p", { className:"q-tagline" }, "Each realm reveals more of itself — first the moment you arrived, then the longer you keep your streak there. Once seen, a vision is yours to keep."),
       h(Sub, {
-        ja:"連続記録を保つほど、それぞれの世界はより多くの姿を見せる。一度見た記憶は、あなたのものとして残り続ける。",
-        ko:"연속 기록을 이어갈수록, 각 세계는 자신의 더 많은 모습을 드러낸다. 한 번 본 기억은 계속 당신의 것으로 남는다."
+        ja:"それぞれの世界は少しずつ姿を見せる——まず到着したその瞬間に、そして連続記録を保つほどに。一度見た記憶は、あなたのものとして残り続ける。",
+        ko:"각 세계는 조금씩 자신의 모습을 드러낸다 — 먼저 도착한 그 순간에, 그리고 연속 기록을 이어갈수록. 한 번 본 기억은 계속 당신의 것으로 남는다."
       }),
       h("div", { className:"vision-groups" },
         DOORS.map(function(d){
           var realm = REALMS[d.key];
+          var arrival = ARRIVALS[d.key];
+          var arrivalSeen = (props.seenArrivals || []).indexOf(d.key) !== -1;
           return h("div", { key: d.key },
             h("div", { className:"vision-group-title" },
               h("span", { className:"dot", style:{ background:"var(--" + d.key + ")" } }),
@@ -2894,6 +2947,20 @@
               " · ", realm.nameJa, " · ", realm.nameKo
             ),
             h("div", { className:"vision-list" },
+              arrival ? h("div", { key: d.key + ":arrival", className:"vision-item" + (arrivalSeen ? " unlocked" : " locked") },
+                h("span", { className:"vision-day" }, "arrival"),
+                arrivalSeen
+                  ? [
+                      h("h3", { key:"t" }, arrival.title),
+                      h(Sub, { key:"ts", ja:arrival.titleJa, ko:arrival.titleKo }),
+                      h("p", { key:"b" }, arrival.en),
+                      h(Sub, { key:"bs", ja:arrival.ja, ko:arrival.ko })
+                    ]
+                  : [
+                      h("h3", { key:"t" }, "Not yet reached"),
+                      h(Sub, { key:"ts", ja:"まだ届いていない", ko:"아직 닿지 않았다" })
+                    ]
+              ) : null,
               VISION_MILESTONES.map(function(day){
                 var v = (VISIONS[d.key] || []).filter(function(x){ return x.day === day; })[0];
                 if(!v) return null;
@@ -2983,6 +3050,7 @@
         key: "visions-" + props.accountId,
         doorKey: key,
         unlockedVisions: props.unlockedVisions,
+        seenArrivals: props.seenArrivals,
         onBack: props.onBackToCharacter
       });
     }else if(props.gamePhase === "tasks"){
@@ -3206,6 +3274,12 @@
     function handleSatisfied(){
       trackEvent("satisfied_choice", { door: doors.state.myChoice });
       doors.confirm();
+      dailyTasks.markArrivalSeen(doors.state.myChoice).then(function(result){
+        if(result && result.ok && result.isNew){
+          trackEvent("unlock_arrival", { door: doors.state.myChoice });
+          setHasNewVision(true);
+        }
+      });
       setGamePhase("character");
     }
     function handleEscape(newKey){
@@ -3348,6 +3422,7 @@
         todaysTask: doors.state.myChoice ? taskOfTheDay(doors.state.myChoice) : null,
         dailyTasksState: dailyTasks.state,
         unlockedVisions: dailyTasks.state.unlockedVisions,
+        seenArrivals: dailyTasks.state.seenArrivals,
         hasNewVision: hasNewVision,
         onSatisfied: handleSatisfied,
         onEscape: handleEscape,
