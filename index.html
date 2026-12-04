@@ -872,6 +872,55 @@
     ]
   };
 
+  // "Echoes" — a second, separate layer of narrative unlocks, each tied to
+  // a different trigger than the streak-day Visions above: Heaven's is a
+  // rare per-completion chance, Reincarnation's is a deterministic snapshot
+  // of a stat the game already tracks (the live door count), and Hell's is
+  // a one-time branching choice. Stored alongside unlockedVisions on the
+  // same dailytasks/{accountId} doc (see useDailyTasks) — no new collection.
+  var HEAVEN_VISITATION = {
+    en: "It doesn't happen every day you finish what's asked of you — most days, nothing. But today, for a moment, the light holds a shape it isn't supposed to hold: someone standing just behind you, close enough that you'd feel a hand on your shoulder if you turned fast enough. You don't turn fast enough. By the time you do, it's only light again. You don't know if it was waiting for you specifically, or if today simply happened to be your turn to see it.",
+    ja: "課題を終えるたびに起こることではない——たいていの日は何も起こらない。だが今日、一瞬だけ、光は本来あるはずのない形をとる。すぐ後ろに誰かが立っている。素早く振り向けば肩に手を感じられるほど近くに。だが、あなたは素早く振り向けない。振り向いた頃には、もう光しかない。それがあなたを特に待っていたのか、それとも今日がただ、あなたが見る番だっただけなのか——あなたには分からない。",
+    ko: "과제를 끝낼 때마다 일어나는 일은 아니다 — 대부분의 날은 아무 일도 없다. 하지만 오늘, 잠시, 빛은 본래 가질 수 없는 형체를 띤다. 바로 당신 뒤에 누군가 서 있다, 재빨리 돌아보면 어깨에 손길을 느낄 만큼 가까이. 하지만 당신은 재빨리 돌아보지 못한다. 돌아볼 때쯤, 다시 빛뿐이다. 그것이 특별히 당신을 기다리고 있었는지, 아니면 오늘이 그저 당신이 보게 될 차례였을 뿐인지, 당신은 알 수 없다."
+  };
+  var HEAVEN_VISITATION_CHANCE = 1 / 6;
+
+  var HELL_PROMPT = {
+    en: "Since you arrived, something in the burn has been asking the same question, waiting for the day you'd actually finish a task and have to answer it: when it's your turn to speak, will you give your name to what you did, or let the fire take it without a word?",
+    ja: "ここに来てからずっと、燃える中の何かが同じ問いを投げかけてきた。あなたが実際に課題を終え、答えざるを得なくなる日を待っていたのだ——いざ話す番が来たとき、あなたは自分がしたことに自分の名を与えるのか、それとも何も言わずに炎に持っていかせるのか。",
+    ko: "이곳에 온 이후로, 불타는 안의 무언가가 같은 질문을 계속 던져왔다. 당신이 실제로 과제를 끝내고 답해야 하는 날을 기다리면서 — 막상 말할 차례가 되면, 당신이 한 일에 당신의 이름을 줄 것인가, 아니면 한마디도 없이 불이 가져가게 둘 것인가."
+  };
+  var HELL_NAME_RESULT = {
+    en: "You gave it your name. The fire flinched — just slightly, like something that expected silence and didn't get it. Whatever you did is yours now, on the record, in your own voice. That doesn't make it smaller. It just makes it actually yours.",
+    ja: "あなたはそれに自分の名を与えた。炎はわずかにたじろいだ——沈黙を期待していたのに、得られなかったもののように。あなたがしたことは、今、記録の上に、あなた自身の声として残っている。それで小さくなるわけではない。ただ、本当にあなたのものになっただけだ。",
+    ko: "당신은 그것에 당신의 이름을 주었다. 불꽃이 살짝 흔들렸다 — 침묵을 기대했다가 받지 못한 것처럼. 당신이 한 일은 이제 당신 자신의 목소리로, 기록 위에 남아 있다. 그렇다고 그것이 작아지는 것은 아니다. 그저 비로소 진짜 당신의 것이 되었을 뿐이다."
+  };
+  var HELL_BURN_RESULT = {
+    en: "You let it burn without naming it. The fire took it anyway — fire doesn't need your permission — but something about doing it quietly stayed with you, a small cold weight sitting exactly where the admission should have gone. Maybe that's easier. Maybe easier isn't the same as lighter.",
+    ja: "あなたはそれに名を与えず、燃えるままにした。炎はどのみちそれを持っていった——炎はあなたの許可を必要としない——だが、静かにやり過ごしたことの何かがあなたに残った。告白が入るべきだった場所に、小さく冷たい重さがちょうど収まっている。それは楽かもしれない。だが楽であることは、軽いことと同じではないのかもしれない。",
+    ko: "당신은 이름을 주지 않고 그것을 타게 두었다. 불은 어쨌든 그것을 가져갔다 — 불은 당신의 허락이 필요 없다 — 하지만 조용히 그렇게 넘긴 무언가가 당신 안에 남았다, 고백이 있어야 할 자리에 꼭 맞게 들어앉은 작고 차가운 무게로. 어쩌면 그게 더 쉬울지도 모른다. 하지만 쉬운 것이 가벼운 것과 같지는 않을지도 모른다."
+  };
+
+  function ordinal(n){
+    var s = ["th", "st", "nd", "rd"], v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+
+  function earthLifecountCopy(n){
+    if(n <= 1){
+      return {
+        en: "Today, when you finished what you were supposed to do, the soil told you something it doesn't usually bother to say: you are the first body it has ever counted behind this door. No one came before you. For once, there's nothing to forget.",
+        ja: "今日、やるべきことを終えたとき、土は普段は言わないことをあなたに告げた——あなたはこの扉の向こうで数えられた、最初の体だ。誰もあなたより先には来ていない。今回だけは、忘れるべきものが何もない。",
+        ko: "오늘, 해야 할 일을 끝냈을 때, 흙은 평소에는 굳이 말하지 않는 것을 당신에게 알려주었다 — 당신은 이 문 뒤에서 세어진 첫 번째 몸이다. 당신보다 먼저 온 사람은 없다. 이번만큼은, 잊어야 할 것이 아무것도 없다."
+      };
+    }
+    return {
+      en: "Today, when you finished what you were supposed to do, the soil told you something it doesn't usually bother to say: you are the " + ordinal(n) + " body it has counted behind this door. " + (n - 1) + " came and went before you — breathed, forgot, and were folded back under. The soil doesn't remember their names. It only kept the number.",
+      ja: "今日、やるべきことを終えたとき、土は普段は言わないことをあなたに告げた——あなたはこの扉の向こうで数えられた" + n + "番目の体だ。あなたより先に" + (n - 1) + "人が来て、去った——息をし、忘れ、また下へ折り込まれていった。土は彼らの名前を覚えていない。数字だけを残した。",
+      ko: "오늘, 해야 할 일을 끝냈을 때, 흙은 평소에는 굳이 말하지 않는 것을 당신에게 알려주었다 — 당신은 이 문 뒤에서 세어진 " + n + "번째 몸이다. 당신보다 먼저 " + (n - 1) + "명이 왔다가 갔다 — 숨 쉬고, 잊고, 다시 아래로 접혀 들어갔다. 흙은 그들의 이름을 기억하지 않는다. 숫자만 남겼다."
+    };
+  }
+
   function dateKey(offsetDays){
     var d = new Date();
     if(offsetDays) d.setDate(d.getDate() + offsetDays);
@@ -912,13 +961,13 @@
   // actually pay for moving to a different door.
   function useDailyTasks(accountId){
     var dbRef = useRef(null);
-    var _s = useState({ streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], resolvedFor:null });
+    var _s = useState({ streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], heavenVisitation:false, earthLifecount:null, hellConfessionPending:false, hellConfession:null, resolvedFor:null });
     var state = _s[0], setState = _s[1];
     var loaded = !accountId || state.resolvedFor === accountId;
 
     useEffect(function(){
       if(!accountId){
-        setState(function(s){ return Object.assign({}, s, { streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], resolvedFor:null }); });
+        setState(function(s){ return Object.assign({}, s, { streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], heavenVisitation:false, earthLifecount:null, hellConfessionPending:false, hellConfession:null, resolvedFor:null }); });
         return;
       }
       var cancelled = false;
@@ -938,6 +987,10 @@
             points: (found && found.points) || 0,
             lastCompletedDate: (found && found.lastCompletedDate) || null,
             unlockedVisions: (found && found.unlockedVisions) || [],
+            heavenVisitation: !!(found && found.heavenVisitation),
+            earthLifecount: (found && typeof found.earthLifecount === "number") ? found.earthLifecount : null,
+            hellConfessionPending: !!(found && found.hellConfessionPending),
+            hellConfession: (found && found.hellConfession) || null,
             resolvedFor: accountId
           });
         }
@@ -945,7 +998,7 @@
       return function(){ cancelled = true; };
     }, [accountId]);
 
-    async function markDone(realmKey, today){
+    async function markDone(realmKey, today, realmCounts){
       if(!accountId) return { ok:false };
       var wasYesterday = state.lastCompletedDate === dateKey(-1);
       var nextStreak = wasYesterday ? state.streak + 1 : 1;
@@ -959,21 +1012,55 @@
           newVision = visionKey;
         }
       }
+
+      // Echoes — a second layer of narrative, unlocked by three different
+      // kinds of trigger instead of more streak-day milestones (see the
+      // comment above HEAVEN_VISITATION): a rare per-completion chance in
+      // Heaven, a one-time snapshot of the realm's live door count in
+      // Reincarnation, and a one-time choice offered in Hell.
+      var nextHeavenVisitation = state.heavenVisitation;
+      var nextEarthLifecount = state.earthLifecount;
+      var nextHellConfessionPending = state.hellConfessionPending;
+      var nextHellConfession = state.hellConfession;
+      var newEcho = null;
+
+      if(realmKey === "heaven" && !nextHeavenVisitation){
+        if(Math.random() < HEAVEN_VISITATION_CHANCE){
+          nextHeavenVisitation = true;
+          newEcho = "heaven:visitation";
+        }
+      }
+      if(realmKey === "earth" && nextEarthLifecount == null){
+        var liveCount = realmCounts && typeof realmCounts.earth === "number" ? realmCounts.earth : 1;
+        nextEarthLifecount = liveCount;
+        newEcho = "earth:lifecount";
+      }
+      if(realmKey === "hell" && !nextHellConfessionPending && !nextHellConfession){
+        nextHellConfessionPending = true;
+        newEcho = "hell:confession";
+      }
+
       var ns = dbRef.current;
       if(ns){
         try{
           // A full set(), not update() — matches the existing shape of this
           // doc, so every field this doc holds has to be listed here or it
-          // gets dropped, unlockedVisions included.
+          // gets dropped, unlockedVisions (and the echo fields) included.
           await ns.doc("dailytasks/" + accountId).set({
-            realm: realmKey, streak: nextStreak, points: nextPoints, lastCompletedDate: today, unlockedVisions: nextUnlocked
+            realm: realmKey, streak: nextStreak, points: nextPoints, lastCompletedDate: today, unlockedVisions: nextUnlocked,
+            heavenVisitation: nextHeavenVisitation, earthLifecount: nextEarthLifecount,
+            hellConfessionPending: nextHellConfessionPending, hellConfession: nextHellConfession
           });
         }catch(e){
           return { ok:false };
         }
       }
-      setState(function(s){ return Object.assign({}, s, { streak:nextStreak, points:nextPoints, lastCompletedDate:today, unlockedVisions:nextUnlocked }); });
-      return { ok:true, newVision: newVision };
+      setState(function(s){ return Object.assign({}, s, {
+        streak:nextStreak, points:nextPoints, lastCompletedDate:today, unlockedVisions:nextUnlocked,
+        heavenVisitation: nextHeavenVisitation, earthLifecount: nextEarthLifecount,
+        hellConfessionPending: nextHellConfessionPending, hellConfession: nextHellConfession
+      }); });
+      return { ok:true, newVision: newVision, newEcho: newEcho };
     }
 
     async function spend(amount){
@@ -991,7 +1078,23 @@
       return { ok:true };
     }
 
-    return { state: Object.assign({}, state, { loaded:loaded }), markDone: markDone, spend: spend };
+    // The one half of Hell's echo that isn't decided automatically on task
+    // completion — the visitor's own answer to the confession prompt.
+    async function confessHell(choice){
+      if(!accountId) return { ok:false };
+      var ns = dbRef.current;
+      if(ns){
+        try{
+          await ns.doc("dailytasks/" + accountId).update({ hellConfession: choice, hellConfessionPending: false });
+        }catch(e){
+          return { ok:false };
+        }
+      }
+      setState(function(s){ return Object.assign({}, s, { hellConfession: choice, hellConfessionPending: false }); });
+      return { ok:true };
+    }
+
+    return { state: Object.assign({}, state, { loaded:loaded }), markDone: markDone, spend: spend, confessHell: confessHell };
   }
 
   // Door-opening sound, synthesized entirely with the Web Audio API — no
@@ -2874,6 +2977,131 @@
   // not just the current one, so switching doors never orphans a vision
   // already earned there.
   function VisionsScreen(props){
+    var echo = props.echoState || {};
+    var _confessing = useState(false);
+    var confessing = _confessing[0], setConfessing = _confessing[1];
+    var _confessErr = useState(false);
+    var confessErr = _confessErr[0], setConfessErr = _confessErr[1];
+
+    async function handleConfess(choice){
+      if(confessing) return;
+      setConfessing(true);
+      setConfessErr(false);
+      var result = props.onHellConfession ? await props.onHellConfession(choice) : null;
+      if(!result || !result.ok) setConfessErr(true);
+      setConfessing(false);
+    }
+
+    // The echoes ladder, one per realm, next to the streak-day Visions
+    // above but keyed to a different kind of trigger per realm (see
+    // HEAVEN_VISITATION and friends).
+    function renderEcho(doorKey){
+      if(doorKey === "heaven"){
+        var unlockedHeaven = !!echo.heavenVisitation;
+        return h("div", { key:"echo-heaven", className:"vision-item" + (unlockedHeaven ? " unlocked" : " locked") },
+          h("span", { className:"vision-day" }, "a visitation"),
+          unlockedHeaven
+            ? [
+                h("h3", { key:"t" }, "Someone Was Standing There"),
+                h(Sub, { key:"ts", ja:"そこに誰かが立っていた", ko:"누군가 거기 서 있었다" }),
+                h("p", { key:"b" }, HEAVEN_VISITATION.en),
+                h(Sub, { key:"bs", ja: HEAVEN_VISITATION.ja, ko: HEAVEN_VISITATION.ko })
+              ]
+            : [
+                h("h3", { key:"t" }, "Nothing, Most Days"),
+                h(Sub, { key:"ts", ja:"たいていの日は、何もない", ko:"대부분의 날은, 아무 일도 없다" }),
+                h("p", { key:"b" }, "Nothing stands behind you yet. Most days, there's nothing to see — that's rather the point."),
+                h(Sub, { key:"bs",
+                  ja:"まだ、あなたの後ろには何もいない。たいていの日は、見るべきものなど何もない——それこそが肝心な点だ。",
+                  ko:"아직 당신 뒤에는 아무도 없다. 대부분의 날은 볼 것이 없다 — 바로 그것이 핵심이다."
+                })
+              ]
+        );
+      }
+      if(doorKey === "earth"){
+        var n = echo.earthLifecount;
+        var unlockedEarth = typeof n === "number";
+        var copy = unlockedEarth ? earthLifecountCopy(n) : null;
+        return h("div", { key:"echo-earth", className:"vision-item" + (unlockedEarth ? " unlocked" : " locked") },
+          h("span", { className:"vision-day" }, "a number"),
+          unlockedEarth
+            ? [
+                h("h3", { key:"t" }, "The Number on the Door"),
+                h(Sub, { key:"ts", ja:"扉に刻まれた数字", ko:"문에 새겨진 숫자" }),
+                h("p", { key:"b" }, copy.en),
+                h(Sub, { key:"bs", ja: copy.ja, ko: copy.ko })
+              ]
+            : [
+                h("h3", { key:"t" }, "Not Counted Yet"),
+                h(Sub, { key:"ts", ja:"まだ数えられていない", ko:"아직 세어지지 않았다" }),
+                h("p", { key:"b" }, "The soil hasn't counted you yet. Finish what's asked of you here, and it will."),
+                h(Sub, { key:"bs",
+                  ja:"土はまだあなたを数えていない。ここでやるべきことを終えれば、数えられる。",
+                  ko:"흙은 아직 당신을 세지 않았다. 이곳에서 해야 할 일을 끝내면, 세어질 것이다."
+                })
+              ]
+        );
+      }
+      if(doorKey === "hell"){
+        var pending = !!echo.hellConfessionPending && !echo.hellConfession;
+        var confessed = echo.hellConfession;
+        var body;
+        if(confessed === "name"){
+          body = [
+            h("h3", { key:"t" }, "You Said It Out Loud"),
+            h(Sub, { key:"ts", ja:"声に出して言った", ko:"소리 내어 말했다" }),
+            h("p", { key:"b" }, HELL_NAME_RESULT.en),
+            h(Sub, { key:"bs", ja: HELL_NAME_RESULT.ja, ko: HELL_NAME_RESULT.ko })
+          ];
+        }else if(confessed === "burn"){
+          body = [
+            h("h3", { key:"t" }, "What Burns Without a Name"),
+            h(Sub, { key:"ts", ja:"名のないまま燃えるもの", ko:"이름 없이 타는 것" }),
+            h("p", { key:"b" }, HELL_BURN_RESULT.en),
+            h(Sub, { key:"bs", ja: HELL_BURN_RESULT.ja, ko: HELL_BURN_RESULT.ko })
+          ];
+        }else if(pending){
+          body = [
+            h("h3", { key:"t" }, "Something Wants an Answer"),
+            h(Sub, { key:"ts", ja:"何かが答えを求めている", ko:"무언가 답을 원한다" }),
+            h("p", { key:"b" }, HELL_PROMPT.en),
+            h(Sub, { key:"bs", ja: HELL_PROMPT.ja, ko: HELL_PROMPT.ko }),
+            h("div", { key:"actions", className:"escape-actions" },
+              h("button", {
+                key:"name", className:"q-btn ghost bi", type:"button", disabled: confessing,
+                onClick: function(){ handleConfess("name"); }
+              }, biLabel("Name it", "名を与える", "이름을 주다")),
+              h("button", {
+                key:"burn", className:"q-btn ghost bi", type:"button", disabled: confessing,
+                onClick: function(){ handleConfess("burn"); }
+              }, biLabel("Let it burn", "燃やさせる", "타게 두다"))
+            ),
+            confessErr ? h("p", { key:"err", className:"lore-note error" },
+              "Couldn't save that — try again.  ·  保存できませんでした——もう一度お試しください。  ·  저장할 수 없었습니다 — 다시 시도해주세요."
+            ) : null
+          ];
+        }else{
+          body = [
+            h("h3", { key:"t" }, "Nothing Has Asked, Yet"),
+            h(Sub, { key:"ts", ja:"まだ何も問われていない", ko:"아직 아무것도 묻지 않았다" }),
+            h("p", { key:"b" }, "Nothing has asked you anything yet. It will, the first time you actually finish what it gives you to do."),
+            h(Sub, { key:"bs",
+              ja:"まだ何もあなたに問いかけていない。与えられたことを実際に終えた最初の時、それは問いかけてくる。",
+              ko:"아직 아무것도 당신에게 묻지 않았다. 그것이 준 일을 실제로 끝낸 첫 순간, 그것이 물어올 것이다."
+            })
+          ];
+        }
+        return h("div", {
+          key:"echo-hell",
+          className:"vision-item" + (confessed ? " unlocked" : (pending ? "" : " locked"))
+        },
+          h("span", { className:"vision-day" }, pending ? "a question" : "an answer"),
+          body
+        );
+      }
+      return null;
+    }
+
     return h("div", null,
       h("div", { className:"q-eyebrow" }, "Memories"),
       h(Sub, { ja:"記憶", ko:"기억" }),
@@ -2913,7 +3141,8 @@
                         h(Sub, { key:"ts", ja:"まだ届いていない", ko:"아직 닿지 않았다" })
                       ]
                 );
-              })
+              }),
+              renderEcho(d.key)
             )
           );
         })
@@ -2983,6 +3212,8 @@
         key: "visions-" + props.accountId,
         doorKey: key,
         unlockedVisions: props.unlockedVisions,
+        echoState: props.echoState,
+        onHellConfession: props.onHellConfession,
         onBack: props.onBackToCharacter
       });
     }else if(props.gamePhase === "tasks"){
@@ -3226,14 +3457,23 @@
     function handleOpenVisions(){ setHasNewVision(false); setGamePhase("visions"); }
     function handleBackToCharacter(){ setGamePhase("character"); }
     async function handleMarkDone(){
-      var result = await dailyTasks.markDone(doors.state.myChoice, dateKey(0));
+      var result = await dailyTasks.markDone(doors.state.myChoice, dateKey(0), doors.state.counts);
       if(result && result.ok){
         trackEvent("complete_daily_task", { door: doors.state.myChoice });
         if(result.newVision){
           trackEvent("unlock_vision", { vision: result.newVision });
           setHasNewVision(true);
         }
+        if(result.newEcho){
+          trackEvent("unlock_echo", { echo: result.newEcho });
+          setHasNewVision(true);
+        }
       }
+      return result;
+    }
+    async function handleHellConfession(choice){
+      var result = await dailyTasks.confessHell(choice);
+      if(result && result.ok) trackEvent("hell_confession", { choice: choice });
       return result;
     }
     async function handleMoveDoor(newKey){
@@ -3348,6 +3588,7 @@
         todaysTask: doors.state.myChoice ? taskOfTheDay(doors.state.myChoice) : null,
         dailyTasksState: dailyTasks.state,
         unlockedVisions: dailyTasks.state.unlockedVisions,
+        echoState: dailyTasks.state,
         hasNewVision: hasNewVision,
         onSatisfied: handleSatisfied,
         onEscape: handleEscape,
@@ -3361,6 +3602,7 @@
         onEnterGame: handleEnterGame,
         onBackToExplore: handleBackToExplore,
         onMarkDone: handleMarkDone,
+        onHellConfession: handleHellConfession,
         onMove: handleMoveDoor,
         onDonate: handleDonate,
         onTip: handleTip,
