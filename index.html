@@ -816,7 +816,7 @@
   // your current door earns that realm's vision for that day, permanently
   // (see unlockedVisions in useDailyTasks) — the first threads of an
   // actual story for a game that's otherwise just daily-habit mechanics.
-  var VISION_MILESTONES = [3, 7, 30];
+  var VISION_MILESTONES = [3, 7, 30, 100];
 
   var VISIONS = {
     heaven: [
@@ -834,7 +834,12 @@
         title: "What the Light Keeps", titleJa: "光が保つもの", titleKo: "빛이 간직하는 것",
         en: "Thirty days, and the light finally answers the question you stopped asking out loud: it isn't judging you, because it's already decided. What you did with these thirty days is filed somewhere you can't see, kept the way everything here is kept — gently, permanently, without comment.",
         ja: "三十日が経ち、光はついに、あなたがもう口に出すのをやめた問いに答える——裁いていないのは、すでに決めているからだ。この三十日間あなたが何をしたかは、見えない場所に記録されている。ここにあるすべてと同じように、静かに、永遠に、何も言わずに保たれている。",
-        ko: "서른 날이 지나고, 빛은 마침내 당신이 더 이상 소리 내어 묻지 않게 된 질문에 답한다 — 심판하지 않는 것은, 이미 결정했기 때문이다. 이 서른 날 동안 당신이 한 일은 보이지 않는 곳에 기록된다. 이곳의 모든 것이 그러하듯, 조용히, 영원히, 아무 말 없이 간직된 채로." }
+        ko: "서른 날이 지나고, 빛은 마침내 당신이 더 이상 소리 내어 묻지 않게 된 질문에 답한다 — 심판하지 않는 것은, 이미 결정했기 때문이다. 이 서른 날 동안 당신이 한 일은 보이지 않는 곳에 기록된다. 이곳의 모든 것이 그러하듯, 조용히, 영원히, 아무 말 없이 간직된 채로." },
+      { day: 100,
+        title: "What the Seam Leads To", titleJa: "継ぎ目が通じる先", titleKo: "이음매가 이어지는 곳",
+        en: "One hundred days, and the seam finally opens — not into more light, but into something plainer: packed dirt under an open sky, and far off, a glow too orange to belong here. You close it again quickly. Whatever filed you here never said this was the only place.",
+        ja: "百日目、継ぎ目がついに開く——さらなる光の中へではなく、もっと素朴な何かへと。踏み固められた土と、開けた空、そして遠くに、ここにあるはずのないオレンジ色の輝き。あなたはすぐにそれを閉じる。あなたをここに綴った者は、この場所が唯一の場所だとは一度も言わなかった。",
+        ko: "백 일째, 이음매가 마침내 열린다 — 더 많은 빛 속으로가 아니라, 더 평범한 무언가로. 다져진 흙과 열린 하늘, 그리고 멀리서, 여기 있을 리 없는 주황빛 불빛. 당신은 서둘러 그것을 다시 닫는다. 당신을 이곳에 기록한 자는 이곳이 유일한 곳이라고는 한 번도 말하지 않았다." }
     ],
     earth: [
       { day: 3,
@@ -851,7 +856,12 @@
         title: "The Soil Remembers Too", titleJa: "土もまた覚えている", titleKo: "흙도 기억한다",
         en: "Thirty days, and you finally understand what \"starting over\" actually meant: not a blank page, but a used one, scraped almost clean. The soil forgives slowly because it forgets slower still — and somewhere under everything you've built this month, the last life is still faintly readable, if you dig.",
         ja: "三十日が経ち、あなたはようやく「やり直す」という言葉の本当の意味を理解する——白紙ではなく、ほとんどきれいに削られた、使用済みの紙なのだと。土がゆっくり赦すのは、それ以上にゆっくり忘れるからだ。そして今月あなたが築いたものの下には、掘れば読み取れるほど、前の生がまだかすかに残っている。",
-        ko: "서른 날이 지나고, 당신은 마침내 '다시 시작한다'는 말의 진짜 의미를 이해한다 — 백지가 아니라, 거의 깨끗하게 긁어낸, 이미 쓰였던 종이라는 것을. 흙이 천천히 용서하는 것은, 그보다 더 천천히 잊기 때문이다. 그리고 이번 달 당신이 쌓아온 모든 것 아래에는, 파보면 읽힐 만큼, 지난 삶이 아직 희미하게 남아 있다." }
+        ko: "서른 날이 지나고, 당신은 마침내 '다시 시작한다'는 말의 진짜 의미를 이해한다 — 백지가 아니라, 거의 깨끗하게 긁어낸, 이미 쓰였던 종이라는 것을. 흙이 천천히 용서하는 것은, 그보다 더 천천히 잊기 때문이다. 그리고 이번 달 당신이 쌓아온 모든 것 아래에는, 파보면 읽힐 만큼, 지난 삶이 아직 희미하게 남아 있다." },
+      { day: 100,
+        title: "How Many Times", titleJa: "何度目か", titleKo: "몇 번째인가",
+        en: "A hundred days in this body, and you dig past the one life the soil let you read at thirty — and find another beneath it, and another under that, each wearing this same shape a little differently. The soil never said this was your first return. It only ever said: start over.",
+        ja: "この体で百日目、三十日目に土が読ませてくれた一つの生の下を掘り進み——その下にまた別の生を見つけ、その下にさらに別の生を見つける。どれもこの同じ姿を少しずつ違う形で纏っている。土は、これがあなたの最初の帰還だとは一度も言わなかった。ただいつも、やり直せ、とだけ言った。",
+        ko: "이 몸으로 백 일째, 서른 날째 흙이 읽게 해준 하나의 삶 아래를 파고들어 — 그 밑에서 또 다른 삶을, 그 아래에서 또 다른 삶을 찾아낸다. 모두 이 같은 모습을 조금씩 다르게 걸치고 있다. 흙은 이것이 당신의 첫 귀환이라고는 한 번도 말하지 않았다. 그저 늘, 다시 시작하라고만 말했다." }
     ],
     hell: [
       { day: 3,
@@ -868,7 +878,12 @@
         title: "What Burns Off Last", titleJa: "最後に燃え尽きるもの", titleKo: "마지막에 타 없어지는 것",
         en: "Thirty days in the fire, and most of what you carried in has burned away — the excuses first, then the reasons, then the story you told yourself about both. What's left, thirty days clean of all of it, turns out to be smaller than you feared and harder to look at than you expected.",
         ja: "炎の中で三十日、あなたが持ち込んだもののほとんどは燃え尽きた——まず言い訳が、次に理由が、そして両方について自分に語っていた物語が。すべてが燃え尽きた後、三十日分きれいになって残ったものは、恐れていたよりも小さく、予想していたよりも直視しにくいものだった。",
-        ko: "불 속에서 서른 날, 당신이 가지고 들어온 것 대부분이 타 없어졌다 — 먼저 변명이, 다음엔 이유가, 그리고 그 둘에 대해 스스로에게 들려주던 이야기가. 서른 날 만에 그 모든 것에서 벗어나 남은 것은, 두려워했던 것보다 작고, 예상했던 것보다 마주보기 어려운 것이었다." }
+        ko: "불 속에서 서른 날, 당신이 가지고 들어온 것 대부분이 타 없어졌다 — 먼저 변명이, 다음엔 이유가, 그리고 그 둘에 대해 스스로에게 들려주던 이야기가. 서른 날 만에 그 모든 것에서 벗어나 남은 것은, 두려워했던 것보다 작고, 예상했던 것보다 마주보기 어려운 것이었다." },
+      { day: 100,
+        title: "The Door Under the Ash", titleJa: "灰の下の扉", titleKo: "재 밑의 문",
+        en: "A hundred days clean, and the last of what burns off reveals something the fire was never aiming at: a door, plain and unmarked, half-buried in ash at the floor of the room you've lived in all this time. It doesn't open. Not yet. But something on the other side already knows you found it.",
+        ja: "清められて百日、燃え落ちる最後のものが、炎がそもそも狙っていなかったものを明らかにする——あなたがずっと暮らしてきたこの部屋の床、灰に半ば埋もれた、何の印もない扉。それは開かない。まだは。だが向こう側の何かは、すでにあなたがそれを見つけたことを知っている。",
+        ko: "깨끗해진 지 백 일, 마지막으로 타 없어지는 것이 불꽃이 애초에 겨냥하지 않았던 무언가를 드러낸다 — 당신이 그동안 살아온 이 방의 바닥, 재에 반쯤 묻힌, 아무 표식도 없는 문. 그것은 열리지 않는다. 아직은. 하지만 반대편의 무언가는 이미 당신이 그것을 찾아냈다는 걸 알고 있다." }
     ]
   };
 
