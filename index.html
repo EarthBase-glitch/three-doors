@@ -767,6 +767,49 @@
     { en:"Other",        ja:"その他",     ko:"기타" }
   ];
 
+  // Reincarnation's "Before This One" — a permanent, one-time past-life
+  // fragment. Deterministically assembled per account (same visitor always
+  // gets the same fragment back, never re-rolled) from a role and a trait,
+  // 8x8 = 64 possible combinations, giving the body/habits lore in VISIONS
+  // ("your hands already remember things you didn't teach them", "the soil
+  // remembers too") an actual, specific, permanent identity behind it
+  // instead of only ambient flavor text. See hashPastLife()/pastLifeLine().
+  var PAST_LIFE_ROLES = [
+    { en:"a bridge-keeper",      ja:"橋の番人",             ko:"다리지기" },
+    { en:"a letter-carrier",     ja:"配達人",               ko:"편지 배달부" },
+    { en:"a midwife",            ja:"産婆",                 ko:"산파" },
+    { en:"a gravedigger",        ja:"墓掘り人",             ko:"무덤 파는 사람" },
+    { en:"a locksmith",          ja:"錠前師",               ko:"열쇠공" },
+    { en:"a night-shift nurse",  ja:"夜勤の看護師",         ko:"야간 근무 간호사" },
+    { en:"a street musician",    ja:"大道芸の楽師",         ko:"거리의 악사" },
+    { en:"a shepherd",           ja:"羊飼い",               ko:"양치기" }
+  ];
+  var PAST_LIFE_TRAITS = [
+    { en:"who never married",                          ja:"一度も結婚しなかった",                       ko:"한 번도 결혼하지 않았다" },
+    { en:"who kept every promise but one",              ja:"一つを除いてすべての約束を守った",           ko:"하나를 제외한 모든 약속을 지켰다" },
+    { en:"who was afraid of water",                     ja:"水を恐れていた",                             ko:"물을 두려워했다" },
+    { en:"who laughed too loud in quiet rooms",         ja:"静かな部屋でいつも大きすぎる声で笑った",     ko:"조용한 방에서 늘 너무 크게 웃었다" },
+    { en:"who outlived everyone they loved",            ja:"愛した者たち全員より長く生きた",             ko:"사랑했던 모든 이들보다 오래 살았다" },
+    { en:"who never learned to swim",                   ja:"泳ぎ方を一度も覚えなかった",                 ko:"수영을 한 번도 배우지 못했다" },
+    { en:"who always paid in exact change",             ja:"いつも釣り銭が出ないよう小銭を用意した",     ko:"늘 거스름돈 없이 정확한 금액을 치렀다" },
+    { en:"who kept a locked drawer no one else opened", ja:"誰も開けたことのない鍵のかかった引き出しを持っていた", ko:"아무도 열어본 적 없는 잠긴 서랍을 가지고 있었다" }
+  ];
+  function hashPastLife(accountId){
+    var hash = 0;
+    for(var i = 0; i < accountId.length; i++){ hash = (hash * 31 + accountId.charCodeAt(i)) >>> 0; }
+    return { roleIdx: hash % PAST_LIFE_ROLES.length, traitIdx: Math.floor(hash / 7) % PAST_LIFE_TRAITS.length };
+  }
+  function pastLifeLine(pastLife){
+    if(!pastLife) return null;
+    var role = PAST_LIFE_ROLES[pastLife.roleIdx] || PAST_LIFE_ROLES[0];
+    var trait = PAST_LIFE_TRAITS[pastLife.traitIdx] || PAST_LIFE_TRAITS[0];
+    return {
+      en: "Before this one, you were " + role.en + " — " + trait.en + ".",
+      ja: "これより前は、" + role.ja + "だった——" + trait.ja + "。",
+      ko: "이것 이전에는, " + role.ko + "였다 — " + trait.ko + "."
+    };
+  }
+
   // Daily tasks, themed per realm. One task is shown per day, the same for
   // every visitor that day, picked deterministically from the pool below —
   // so it visibly changes tomorrow without needing any server-side cron.
@@ -912,13 +955,13 @@
   // actually pay for moving to a different door.
   function useDailyTasks(accountId){
     var dbRef = useRef(null);
-    var _s = useState({ streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], resolvedFor:null });
+    var _s = useState({ streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], ledger:[], firePartingSeen:false, resolvedFor:null });
     var state = _s[0], setState = _s[1];
     var loaded = !accountId || state.resolvedFor === accountId;
 
     useEffect(function(){
       if(!accountId){
-        setState(function(s){ return Object.assign({}, s, { streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], resolvedFor:null }); });
+        setState(function(s){ return Object.assign({}, s, { streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], ledger:[], firePartingSeen:false, resolvedFor:null }); });
         return;
       }
       var cancelled = false;
@@ -938,6 +981,8 @@
             points: (found && found.points) || 0,
             lastCompletedDate: (found && found.lastCompletedDate) || null,
             unlockedVisions: (found && found.unlockedVisions) || [],
+            ledger: (found && found.ledger) || [],
+            firePartingSeen: !!(found && found.firePartingSeen),
             resolvedFor: accountId
           });
         }
@@ -959,20 +1004,30 @@
           newVision = visionKey;
         }
       }
+      // Heaven's "Ledger of Light" — every Heaven task finished gets a
+      // one-line entry appended here, forever (capped to the most recent
+      // 40), instead of vanishing once the streak chip updates. See
+      // LedgerScreen.
+      var nextLedger = state.ledger.slice();
+      if(realmKey === "heaven"){
+        var heavenTask = taskOfTheDay("heaven");
+        nextLedger = nextLedger.concat([{ date: today, en: heavenTask.en, ja: heavenTask.ja, ko: heavenTask.ko }]).slice(-40);
+      }
       var ns = dbRef.current;
       if(ns){
         try{
           // A full set(), not update() — matches the existing shape of this
           // doc, so every field this doc holds has to be listed here or it
-          // gets dropped, unlockedVisions included.
+          // gets dropped, unlockedVisions/ledger/firePartingSeen included.
           await ns.doc("dailytasks/" + accountId).set({
-            realm: realmKey, streak: nextStreak, points: nextPoints, lastCompletedDate: today, unlockedVisions: nextUnlocked
+            realm: realmKey, streak: nextStreak, points: nextPoints, lastCompletedDate: today,
+            unlockedVisions: nextUnlocked, ledger: nextLedger, firePartingSeen: state.firePartingSeen
           });
         }catch(e){
           return { ok:false };
         }
       }
-      setState(function(s){ return Object.assign({}, s, { streak:nextStreak, points:nextPoints, lastCompletedDate:today, unlockedVisions:nextUnlocked }); });
+      setState(function(s){ return Object.assign({}, s, { streak:nextStreak, points:nextPoints, lastCompletedDate:today, unlockedVisions:nextUnlocked, ledger:nextLedger }); });
       return { ok:true, newVision: newVision };
     }
 
@@ -991,7 +1046,19 @@
       return { ok:true };
     }
 
-    return { state: Object.assign({}, state, { loaded:loaded }), markDone: markDone, spend: spend };
+    // Hell's "The Fire Keeps Score" — a one-time-ever flag set the moment a
+    // visitor pays to escape Hell for another door (see handleMoveDoor in
+    // App). update(), not set(), so it can't clobber the rest of this doc.
+    async function markFireParting(){
+      if(!accountId || state.firePartingSeen) return;
+      var ns = dbRef.current;
+      if(ns){
+        try{ await ns.doc("dailytasks/" + accountId).update({ firePartingSeen: true }); }catch(e){}
+      }
+      setState(function(s){ return Object.assign({}, s, { firePartingSeen:true }); });
+    }
+
+    return { state: Object.assign({}, state, { loaded:loaded }), markDone: markDone, spend: spend, markFireParting: markFireParting };
   }
 
   // Door-opening sound, synthesized entirely with the Web Audio API — no
@@ -1583,6 +1650,35 @@
     );
   }
 
+  // Hell's "The Fire Keeps Score" — a one-time overlay shown the first (and
+  // only) time a visitor ever pays MOVE_DOOR_COST to escape Hell for a
+  // different door. The escape economy already existed with no narrative
+  // consequence attached to it; this gives the realm's tagline ("The fire
+  // remembers your name") an actual payoff at the one moment that tagline
+  // is being tested. Reuses the Soul Stats overlay/card chrome.
+  function FirePartingSheet(props){
+    if(!props.open) return null;
+    return h("div", { className:"soul-stats-overlay", onClick: props.onClose },
+      h("div", { className:"soul-stats-card", onClick: function(e){ e.stopPropagation(); } },
+        h("div", { className:"soul-stats-head" },
+          h("span", null, "The Fire's Parting Word"),
+          h("button", { type:"button", className:"feedback-close", "aria-label":"Close", onClick: props.onClose }, "×")
+        ),
+        h(Sub, { ja:"炎の別れの言葉", ko:"불꽃의 작별의 말" }),
+        h("p", { className:"soul-stats-you" }, "It let you buy your way out. That was never the same as forgetting you."),
+        h(Sub, {
+          ja:"炎はあなたが代償を払って抜け出すのを許した。それは、あなたを忘れることとは違う。",
+          ko:"불꽃은 당신이 대가를 치르고 빠져나가는 것을 허락했다. 그것이 당신을 잊었다는 뜻은 아니다."
+        }),
+        h("p", { className:"soul-stats-you" }, "The fire remembers your name. It never once said it would stop."),
+        h(Sub, {
+          ja:"炎はあなたの名を覚えている。やめるとは、一度も言っていない。",
+          ko:"불꽃은 당신의 이름을 기억한다. 그만두겠다고는 한 번도 말하지 않았다."
+        })
+      )
+    );
+  }
+
   function AvatarPreview(props){
     var skin = props.skin, outfit = props.outfit;
     return h("svg", { className:"char-avatar", viewBox:"0 0 160 220", role:"img", "aria-label":"Character preview" },
@@ -1802,8 +1898,22 @@
       setCharacter(function(c){ return Object.assign({}, c, patch); });
     }
 
+    // Reincarnation's "Before This One" — generated once, ever, the first
+    // time this account's character loads while their door is Earth, then
+    // written straight to the characters doc (update(), so it can't
+    // disturb skin/outfit/gender) and kept forever after, including if
+    // they later leave Earth for another door.
+    useEffect(function(){
+      if(!loaded || !accountId || props.doorKey !== "earth" || character.pastLife) return;
+      var pastLife = hashPastLife(accountId);
+      setCharacter(function(c){ return Object.assign({}, c, { pastLife: pastLife }); });
+      var ns = dbRef.current;
+      if(ns) ns.doc("characters/" + accountId).update({ pastLife: pastLife }).catch(function(){});
+    }, [loaded, accountId, props.doorKey, character.pastLife]);
+
     var outfit = OUTFITS.filter(function(o){ return o.id === character.outfit; })[0] || OUTFITS[0];
     var realm = REALMS[props.doorKey] || REALMS.earth;
+    var pastLifeText = props.doorKey === "earth" ? pastLifeLine(character.pastLife) : null;
 
     return h("div", null,
       h("div", { className:"q-eyebrow" }, "Character"),
@@ -1823,6 +1933,11 @@
               var g = GENDERS.filter(function(x){ return x.en === character.gender; })[0];
               return g ? (g.en + " · " + g.ja + " · " + g.ko) : character.gender;
             })()
+          ) : null,
+          pastLifeText ? h("div", { className:"vision-item unlocked" },
+            h("span", { className:"vision-day" }, "before this one"),
+            h("p", null, pastLifeText.en),
+            h(Sub, { ja: pastLifeText.ja, ko: pastLifeText.ko })
           ) : null,
           !editing ? h("button", {
             className:"q-btn ghost bi", type:"button",
@@ -1900,6 +2015,8 @@
         h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onOpenVisions },
           h("span", { className:"btn-en" }, "Memories", props.hasNewVision ? h("span", { className:"vision-nav-dot" }) : null),
           h("span", { className:"btn-sub" }, "記憶 ・ 기억")),
+        props.doorKey === "heaven" ? h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onOpenLedger },
+          biLabel("The Ledger", "光の記録", "빛의 기록")) : null,
         h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onDonate },
           biLabel("Support — $3/mo", "サポート — 月3ドル", "후원 — 월 $3")),
         h("span", { className:"char-tip-label" }, "or tip:"),
@@ -2924,6 +3041,44 @@
     );
   }
 
+  // Heaven's "Ledger of Light" — a growing, permanent record (not a fixed
+  // three-stop ladder like Memories) of every task the light has "kept"
+  // from this visitor. Unlike Memories, nothing here is locked behind a
+  // streak — it only ever grows, which is the point: the light doesn't
+  // judge, it just keeps. See the ledger field in useDailyTasks/markDone.
+  function LedgerScreen(props){
+    var entries = (props.ledger || []).slice().reverse();
+    return h("div", null,
+      h("div", { className:"q-eyebrow" }, "Heaven · the ledger"),
+      h(Sub, { ja:"天国・光の記録", ko:"천국 · 빛의 기록" }),
+      h("h2", { className:"q-heading" }, "What the light has kept."),
+      h(Sub, { ja:"光が留めてきたもの。", ko:"빛이 간직해 온 것." }),
+      h("p", { className:"q-tagline" },
+        "Every task you finish here, the light notes and keeps. Nothing in this list is ever handed back to you to answer for."),
+      h(Sub, {
+        ja:"ここで課題を終えるたび、光はそれを書き留め、留め置く。この記録の中の何も、答えを求めてあなたに返されることはない。",
+        ko:"여기서 과제를 끝낼 때마다, 빛은 그것을 적어 간직한다. 이 기록 속 그 무엇도 해명을 요구하며 당신에게 되돌아오지 않는다."
+      }),
+      h("div", { className:"vision-list" },
+        entries.length === 0
+          ? h("div", { className:"vision-item locked" },
+              h("h3", null, "Nothing kept yet"),
+              h(Sub, { ja:"まだ何も留められていない", ko:"아직 아무것도 간직되지 않았다" })
+            )
+          : entries.map(function(entry, i){
+              return h("div", { className:"vision-item unlocked", key: entry.date + "-" + i },
+                h("span", { className:"vision-day" }, entry.date),
+                h("p", null, "The light kept: " + entry.en.replace(/^./, function(c){ return c.toLowerCase(); }).replace(/\.?$/, ".")),
+                h(Sub, { ja:"光が留めたもの：" + entry.ja, ko:"빛이 간직한 것: " + entry.ko })
+              );
+            })
+      ),
+      h("div", { className:"q-actions", style:{ marginTop:"24px" } },
+        h("button", { className:"q-btn ghost bi", type:"button", onClick: props.onBack }, biLabel("Back", "戻る", "뒤로"))
+      )
+    );
+  }
+
   function QuestionScreen(props){
     var realm = REALMS[props.doorKey] || REALMS.earth;
     var others = DOORS.filter(function(d){ return d.key !== props.doorKey; });
@@ -2966,6 +3121,7 @@
         onOpenTasks: props.onOpenTasks,
         onOpenExplore: props.onOpenExplore,
         onOpenVisions: props.onOpenVisions,
+        onOpenLedger: props.onOpenLedger,
         hasNewVision: props.hasNewVision,
         onDonate: props.onDonate,
         onTip: props.onTip,
@@ -2994,6 +3150,13 @@
         state: props.dailyTasksState,
         onMarkDone: props.onMarkDone,
         onMove: props.onMove,
+        onBack: props.onBackToCharacter
+      });
+    }else if(props.gamePhase === "ledger"){
+      content = h(LedgerScreen, {
+        key: "ledger-" + props.accountId,
+        doorKey: key,
+        ledger: props.ledger,
         onBack: props.onBackToCharacter
       });
     }else if(props.gamePhase === "explore"){
@@ -3055,6 +3218,8 @@
     var soulStatsOpen = _ss[0], setSoulStatsOpen = _ss[1];
     var _nv = useState(false);
     var hasNewVision = _nv[0], setHasNewVision = _nv[1];
+    var _ffp = useState(false);
+    var showFireParting = _ffp[0], setShowFireParting = _ffp[1];
     var _e3d = useState(-1);
     var explore3dMarkerIdx = _e3d[0], setExplore3dMarkerIdx = _e3d[1];
     var doors = useDoorsDb(account ? account.id : null);
@@ -3224,6 +3389,7 @@
     }
     function handleBackToExplore(){ setGamePhase("explore"); }
     function handleOpenVisions(){ setHasNewVision(false); setGamePhase("visions"); }
+    function handleOpenLedger(){ setGamePhase("ledger"); }
     function handleBackToCharacter(){ setGamePhase("character"); }
     async function handleMarkDone(){
       var result = await dailyTasks.markDone(doors.state.myChoice, dateKey(0));
@@ -3237,11 +3403,16 @@
       return result;
     }
     async function handleMoveDoor(newKey){
+      var fromRealm = doors.state.myChoice;
       var result = await dailyTasks.spend(MOVE_DOOR_COST);
       if(!result.ok) return result;
-      trackEvent("move_door", { from: doors.state.myChoice, to: newKey });
+      trackEvent("move_door", { from: fromRealm, to: newKey });
       doors.choose(newKey);
       setGamePhase("character");
+      if(fromRealm === "hell" && !dailyTasks.state.firePartingSeen){
+        dailyTasks.markFireParting();
+        setShowFireParting(true);
+      }
       return { ok:true };
     }
 
@@ -3329,6 +3500,10 @@
         myRealm: phase === "game" ? doors.state.myChoice : null,
         onClose: function(){ setSoulStatsOpen(false); }
       }),
+      h(FirePartingSheet, {
+        open: showFireParting,
+        onClose: function(){ setShowFireParting(false); }
+      }),
       h(Threshold, {
         leaving: phase !== "threshold",
         onEnter: function(){ DoorSound.unlock(); setPhase("signin"); }
@@ -3348,6 +3523,7 @@
         todaysTask: doors.state.myChoice ? taskOfTheDay(doors.state.myChoice) : null,
         dailyTasksState: dailyTasks.state,
         unlockedVisions: dailyTasks.state.unlockedVisions,
+        ledger: dailyTasks.state.ledger,
         hasNewVision: hasNewVision,
         onSatisfied: handleSatisfied,
         onEscape: handleEscape,
@@ -3356,6 +3532,7 @@
         onOpenTasks: handleOpenTasks,
         onOpenExplore: handleOpenExplore,
         onOpenVisions: handleOpenVisions,
+        onOpenLedger: handleOpenLedger,
         onBackToCharacter: handleBackToCharacter,
         explore3dMarkerIdx: explore3dMarkerIdx,
         onEnterGame: handleEnterGame,
