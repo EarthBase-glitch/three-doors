@@ -389,6 +389,32 @@
   .vision-day{ font-family:'JetBrains Mono',ui-monospace,monospace; font-size:0.64rem; letter-spacing:0.1em; color:var(--ink-faint); text-transform:uppercase; }
   .vision-nav-dot{ display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--threshold-glow); margin-left:6px; box-shadow:0 0 8px var(--threshold-glow); vertical-align:middle; }
 
+  .confess-field{ margin-top:18px; max-width:420px; }
+  .confess-input{
+    width:100%; resize:vertical; min-height:64px; background:var(--void-3); border:1px solid var(--hairline); border-radius:14px;
+    padding:0.7em 0.9em; color:var(--ink); font-family:'Work Sans',sans-serif; font-size:0.86rem; line-height:1.5;
+  }
+  .confess-input:focus-visible{ outline:2px solid var(--realm-color); outline-offset:1px; border-color:var(--realm-color); }
+
+  .ledger-list{ margin-top:26px; display:flex; flex-direction:column; gap:14px; }
+  .ledger-empty{ margin-top:26px; color:var(--ink-faint); font-size:0.88rem; }
+  .ledger-item{ border:1px solid var(--hairline); border-radius:14px; padding:16px 18px; background:rgba(255,255,255,0.02); }
+  .ledger-item p{ margin:0; color:var(--ink); line-height:1.6; font-size:0.92rem; }
+  .ledger-date{ display:block; font-family:'JetBrains Mono',ui-monospace,monospace; font-size:0.64rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:8px; }
+  .ledger-response{ display:block; margin-top:10px; font-size:0.78rem; font-style:italic; color:var(--hell-glow); }
+
+  .fragment-block{ margin-top:22px; max-width:460px; }
+  .fragment-list{ margin-top:12px; display:flex; flex-direction:column; gap:10px; }
+  .fragment-item{ border:1px solid var(--hairline); border-radius:12px; padding:12px 16px; background:rgba(255,255,255,0.02); font-size:0.86rem; color:var(--ink-dim); line-height:1.55; }
+  .fragment-item.locked{ opacity:0.4; font-style:italic; color:var(--ink-faint); }
+
+  .oldname-card{ margin-top:18px; border:1px solid var(--hairline); border-radius:14px; padding:16px 18px; background:rgba(255,255,255,0.02); max-width:400px; }
+  .oldname-input{ width:100%; margin-top:10px; background:var(--void-3); border:1px solid var(--hairline); border-radius:10px; padding:0.6em 0.8em; color:var(--ink); font-family:'Work Sans',sans-serif; font-size:0.9rem; }
+  .oldname-input:focus-visible{ outline:2px solid var(--realm-color); outline-offset:1px; border-color:var(--realm-color); }
+  .oldname-actions{ display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+  .oldname-actions .q-btn{ width:auto; }
+  .oldname-echo{ margin-top:12px; font-size:0.82rem; font-style:italic; color:var(--heaven-glow); max-width:400px; }
+
   .explore-stage{
     margin-top:20px; position:relative; width:100%; max-width:480px; border-radius:16px; overflow:hidden;
     border:1px solid var(--hairline); background:#000; aspect-ratio:20/14;
@@ -872,6 +898,58 @@
     ]
   };
 
+  // Hell — "The Ledger." An optional one-line confession can ride along
+  // with any day the visitor marks Hell's task done (see DailyTasks /
+  // useDailyTasks.markDone). Kept verbatim, forever, in dailytasks.ledger —
+  // a private record that's actually theirs, not a milestone unlock. Each
+  // entry gets one of these as a reply, cycled by position, so the realm
+  // visibly "answers" rather than just storing text silently.
+  var HELL_LEDGER_RESPONSES = [
+    { en: "The fire takes this. It adds nothing. It forgets nothing.",
+      ja: "炎はこれを受け取る。何も足さない。何も忘れない。",
+      ko: "불꽃은 이것을 받아들인다. 아무것도 더하지 않는다. 아무것도 잊지 않는다." },
+    { en: "Noted, quietly, the way everything here is noted.",
+      ja: "ここにあるすべてがそうであるように、静かに記録された。",
+      ko: "이곳의 모든 것이 그렇듯, 조용히 기록되었다." },
+    { en: "That one burned a little slower than the others.",
+      ja: "それは他のものより少しゆっくり燃えた。",
+      ko: "그것은 다른 것들보다 조금 더 천천히 타올랐다." },
+    { en: "The fire already knew. It let you say it anyway.",
+      ja: "炎はすでに知っていた。それでも言わせてくれた。",
+      ko: "불꽃은 이미 알고 있었다. 그래도 말하게 해주었다." },
+    { en: "Filed between the others. It doesn't judge the order.",
+      ja: "他のものの間にしまわれた。順番を裁くことはない。",
+      ko: "다른 것들 사이에 끼워졌다. 순서를 심판하지는 않는다." }
+  ];
+
+  // Reincarnation — "What the body remembers." Fragments of a life that
+  // wasn't this one, unlocked in order by how many days the visitor has
+  // completed Earth's task overall (dailytasks.earthCompleted), not by
+  // streak — so a missed day never costs progress here the way a broken
+  // streak costs a vision. Deliberately a separate, slower-building thread
+  // from the existing Memories/Visions system.
+  var EARTH_FRAGMENT_THRESHOLDS = [2, 6, 12, 20, 30, 45];
+  var EARTH_FRAGMENTS = [
+    { en: "Your hands know how to hold something gently. You don't remember learning that.",
+      ja: "あなたの手は、何かをそっと持つ方法を知っている。それを学んだ記憶はない。",
+      ko: "당신의 손은 무언가를 부드럽게 쥐는 법을 안다. 그것을 배운 기억은 없다." },
+    { en: "There's a word you almost say sometimes, in a language you've never spoken here.",
+      ja: "ここでは話したことのない言語の、言いかけてやめる言葉がある。",
+      ko: "이곳에서 한 번도 말한 적 없는 언어의, 거의 나올 뻔한 단어가 있다." },
+    { en: "A smell passes and your chest tightens before your mind catches up. The soil doesn't explain why.",
+      ja: "ある匂いが過ぎると、頭が理解するより先に胸が締め付けられる。土はその理由を説明しない。",
+      ko: "어떤 냄새가 스치면, 머리가 이해하기도 전에 가슴이 조여든다. 흙은 그 이유를 설명하지 않는다." },
+    { en: "You flinch at a sound no one else in the room reacted to. Something in you remembers it landing.",
+      ja: "誰も反応しなかった音に、あなたは身をすくめる。それが落ちた瞬間を、あなたの中の何かが覚えている。",
+      ko: "방 안의 누구도 반응하지 않은 소리에 당신은 움찔한다. 그것이 떨어지던 순간을 당신 안의 무언가가 기억한다." },
+    { en: "You keep glancing toward a door that isn't there yet, the way you'd check on someone.",
+      ja: "まだそこにない扉を、誰かを気にかけるように、あなたは何度も振り返って見る。",
+      ko: "아직 거기 없는 문을 누군가를 챙기듯 자꾸 돌아본다." },
+    { en: "Thirty-some days in, and you finally recognize the shape of the thing you keep almost remembering: it's a name. Not yours. Not yet gone, either.",
+      ja: "三十日あまりが経ち、あなたはようやく、何度も思い出しかけていたものの形に気づく。それは名前だ。あなたのものではない。だが、まだ消えてもいない。",
+      ko: "서른 날 남짓이 지나, 당신은 마침내 계속 떠오를 듯 말 듯하던 것의 모양을 알아챈다. 그것은 이름이다. 당신의 것은 아니다. 하지만 아직 사라지지도 않았다." }
+  ];
+
   function dateKey(offsetDays){
     var d = new Date();
     if(offsetDays) d.setDate(d.getDate() + offsetDays);
@@ -912,13 +990,13 @@
   // actually pay for moving to a different door.
   function useDailyTasks(accountId){
     var dbRef = useRef(null);
-    var _s = useState({ streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], resolvedFor:null });
+    var _s = useState({ streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], ledger:[], earthCompleted:0, earthFragmentsSeen:[], resolvedFor:null });
     var state = _s[0], setState = _s[1];
     var loaded = !accountId || state.resolvedFor === accountId;
 
     useEffect(function(){
       if(!accountId){
-        setState(function(s){ return Object.assign({}, s, { streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], resolvedFor:null }); });
+        setState(function(s){ return Object.assign({}, s, { streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], ledger:[], earthCompleted:0, earthFragmentsSeen:[], resolvedFor:null }); });
         return;
       }
       var cancelled = false;
@@ -938,6 +1016,9 @@
             points: (found && found.points) || 0,
             lastCompletedDate: (found && found.lastCompletedDate) || null,
             unlockedVisions: (found && found.unlockedVisions) || [],
+            ledger: (found && found.ledger) || [],
+            earthCompleted: (found && found.earthCompleted) || 0,
+            earthFragmentsSeen: (found && found.earthFragmentsSeen) || [],
             resolvedFor: accountId
           });
         }
@@ -945,7 +1026,7 @@
       return function(){ cancelled = true; };
     }, [accountId]);
 
-    async function markDone(realmKey, today){
+    async function markDone(realmKey, today, confessionText){
       if(!accountId) return { ok:false };
       var wasYesterday = state.lastCompletedDate === dateKey(-1);
       var nextStreak = wasYesterday ? state.streak + 1 : 1;
@@ -959,20 +1040,45 @@
           newVision = visionKey;
         }
       }
+      // Hell — "The Ledger": an optional one-line confession attached to
+      // today's task, kept forever (capped) as a private record. See
+      // HELL_LEDGER_RESPONSES / LedgerScreen.
+      var nextLedger = state.ledger.slice();
+      var trimmedConfession = (confessionText || "").trim().slice(0, 140);
+      if(realmKey === "hell" && trimmedConfession){
+        nextLedger.push({ date: today, text: trimmedConfession });
+        if(nextLedger.length > 50) nextLedger = nextLedger.slice(nextLedger.length - 50);
+      }
+      // Reincarnation — "What the body remembers": a lifetime (not streak)
+      // count of completed Earth days unlocks EARTH_FRAGMENTS in order.
+      var nextEarthCompleted = state.earthCompleted + (realmKey === "earth" ? 1 : 0);
+      var nextEarthFragments = state.earthFragmentsSeen.slice();
+      if(realmKey === "earth"){
+        EARTH_FRAGMENT_THRESHOLDS.forEach(function(threshold, idx){
+          if(nextEarthCompleted >= threshold && nextEarthFragments.indexOf(idx) === -1){
+            nextEarthFragments.push(idx);
+          }
+        });
+      }
       var ns = dbRef.current;
       if(ns){
         try{
           // A full set(), not update() — matches the existing shape of this
           // doc, so every field this doc holds has to be listed here or it
-          // gets dropped, unlockedVisions included.
+          // gets dropped, unlockedVisions/ledger/earth fields included.
           await ns.doc("dailytasks/" + accountId).set({
-            realm: realmKey, streak: nextStreak, points: nextPoints, lastCompletedDate: today, unlockedVisions: nextUnlocked
+            realm: realmKey, streak: nextStreak, points: nextPoints, lastCompletedDate: today,
+            unlockedVisions: nextUnlocked, ledger: nextLedger,
+            earthCompleted: nextEarthCompleted, earthFragmentsSeen: nextEarthFragments
           });
         }catch(e){
           return { ok:false };
         }
       }
-      setState(function(s){ return Object.assign({}, s, { streak:nextStreak, points:nextPoints, lastCompletedDate:today, unlockedVisions:nextUnlocked }); });
+      setState(function(s){ return Object.assign({}, s, {
+        streak:nextStreak, points:nextPoints, lastCompletedDate:today, unlockedVisions:nextUnlocked,
+        ledger:nextLedger, earthCompleted:nextEarthCompleted, earthFragmentsSeen:nextEarthFragments
+      }); });
       return { ok:true, newVision: newVision };
     }
 
@@ -1731,8 +1837,10 @@
     var accountId = props.accountId;
     var dbRef = useRef(null);
     var skipNextSave = useRef(true);
-    var _c = useState({ skin: SKIN_TONES[5], outfit: OUTFITS[0].id, gender: null });
+    var _c = useState({ skin: SKIN_TONES[5], outfit: OUTFITS[0].id, gender: null, oldName: null, oldNameSkipped: false });
     var character = _c[0], setCharacter = _c[1];
+    var _onInput = useState("");
+    var oldNameInput = _onInput[0], setOldNameInput = _onInput[1];
     var _l = useState(false);
     var loaded = _l[0], setLoaded = _l[1];
     var _t = useState(false);
@@ -1796,7 +1904,7 @@
       if(toastTimer.current) clearTimeout(toastTimer.current);
       toastTimer.current = setTimeout(function(){ setToast(false); }, 1400);
       return function(){ if(toastTimer.current) clearTimeout(toastTimer.current); };
-    }, [character.skin, character.outfit, character.gender, loaded]);
+    }, [character.skin, character.outfit, character.gender, character.oldName, character.oldNameSkipped, loaded]);
 
     function update(patch){
       setCharacter(function(c){ return Object.assign({}, c, patch); });
@@ -1804,6 +1912,14 @@
 
     var outfit = OUTFITS.filter(function(o){ return o.id === character.outfit; })[0] || OUTFITS[0];
     var realm = REALMS[props.doorKey] || REALMS.earth;
+    // Heaven — "the light remembers you by that name." Deepens the day-3
+    // vision ("A Name Half-Remembered": something calls you by an old
+    // name) by letting the visitor actually supply one, once, after
+    // they've earned that vision — rather than adding another streak-gated
+    // unlock to the existing Memories/Visions system.
+    var showOldNamePrompt = props.doorKey === "heaven"
+      && (props.unlockedVisions || []).indexOf("heaven:3") !== -1
+      && !character.oldName && !character.oldNameSkipped;
 
     return h("div", null,
       h("div", { className:"q-eyebrow" }, "Character"),
@@ -1890,6 +2006,44 @@
           }, biLabel("Save & continue", "保存して進む", "저장하고 계속하기"))
         ) : null
       ),
+      showOldNamePrompt ? h("div", { className:"oldname-card" },
+        h("span", { className:"field-label" }, "The light is listening"),
+        h(Sub, { ja:"光が耳を澄ませている", ko:"빛이 귀를 기울이고 있다" }),
+        h("p", { className:"q-tagline", style:{ marginTop:"0.4em" } },
+          "Something has been calling you by another name. If it's going to keep doing that, what should it call you?"
+        ),
+        h(Sub, {
+          ja:"何かが別の名前であなたを呼び続けている。それがこれからも続くのなら、何と呼ばせよう？",
+          ko:"무언가 다른 이름으로 당신을 계속 부르고 있다. 앞으로도 그렇게 할 거라면, 무엇이라 부르게 할까?"
+        }),
+        h("input", {
+          className:"oldname-input", type:"text", maxLength:40,
+          placeholder: "A name, or part of one",
+          value: oldNameInput, onChange: function(e){ setOldNameInput(e.target.value); }
+        }),
+        h("div", { className:"oldname-actions" },
+          h("button", {
+            className:"q-btn primary tiny bi", type:"button", disabled: !oldNameInput.trim(),
+            onClick: function(){
+              var trimmed = oldNameInput.trim().slice(0, 40);
+              if(!trimmed) return;
+              trackEvent("set_old_name", { door: props.doorKey });
+              update({ oldName: trimmed });
+            }
+          }, biLabel("Let it keep that", "それを持たせておく", "그것을 간직하게 하다")),
+          h("button", {
+            className:"q-btn ghost tiny bi", type:"button",
+            onClick: function(){ update({ oldNameSkipped: true }); }
+          }, biLabel("Not yet", "まだ早い", "아직은"))
+        )
+      ) : null,
+      character.oldName ? h("p", { className:"oldname-echo" },
+        "The light has started calling you " + character.oldName + ", some mornings."
+      ) : null,
+      character.oldName ? h(Sub, {
+        ja: "光は時々、あなたを" + character.oldName + "と呼ぶようになった。",
+        ko: "빛은 가끔 당신을 " + character.oldName + "라고 부르기 시작했다."
+      }) : null,
       h("div", { className:"char-lore-link" },
         h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onOpenTasks },
           biLabel("Today's tasks", "今日の課題", "오늘의 과제")),
@@ -1900,6 +2054,8 @@
         h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onOpenVisions },
           h("span", { className:"btn-en" }, "Memories", props.hasNewVision ? h("span", { className:"vision-nav-dot" }) : null),
           h("span", { className:"btn-sub" }, "記憶 ・ 기억")),
+        props.doorKey === "hell" ? h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onOpenLedger },
+          biLabel("The Ledger", "台帳", "장부")) : null,
         h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onDonate },
           biLabel("Support — $3/mo", "サポート — 月3ドル", "후원 — 월 $3")),
         h("span", { className:"char-tip-label" }, "or tip:"),
@@ -2034,15 +2190,21 @@
     var moving = _moving[0], setMoving = _moving[1];
     var _moveErr = useState("");
     var moveErr = _moveErr[0], setMoveErr = _moveErr[1];
+    var _confession = useState("");
+    var confession = _confession[0], setConfession = _confession[1];
 
     async function handleMarkDone(){
       if(!s.loaded || completedToday || saving) return;
       setSaving(true);
       setErr(false);
-      var result = await props.onMarkDone();
+      var result = await props.onMarkDone(confession);
       // Surfaced to the visitor instead of swallowed — the usual cause of a
       // failure here is the dailytasks Firestore rule not being published.
-      if(!result || !result.ok) setErr(true);
+      if(!result || !result.ok){
+        setErr(true);
+      }else{
+        setConfession("");
+      }
       setSaving(false);
     }
 
@@ -2082,6 +2244,41 @@
         ja: (s.streak > 0 ? "連続" + s.streak + "日" : "まだ記録なし") + "・" + s.points + "ポイント",
         ko: (s.streak > 0 ? "연속 " + s.streak + "일" : "아직 기록 없음") + " · " + s.points + "포인트"
       }),
+      props.doorKey === "hell" && !completedToday ? h("div", { className:"confess-field" },
+        h("span", { className:"field-label" }, "Confess something to the fire (optional)"),
+        h(Sub, { ja:"炎に何かを告白する（任意）", ko:"불꽃에게 무언가를 고백하세요 (선택)" }),
+        h("textarea", {
+          className:"confess-input", maxLength:140, rows:2,
+          placeholder: "Say it quietly. It stays between you and the fire.",
+          value: confession, onChange: function(e){ setConfession(e.target.value); }
+        })
+      ) : null,
+      props.doorKey === "earth" ? h("div", { className:"fragment-block" },
+        h("span", { className:"field-label" }, "What the body remembers"),
+        h(Sub, { ja:"体が覚えていること", ko:"몸이 기억하는 것" }),
+        h("p", { className:"q-tagline", style:{ marginTop:"0.4em" } },
+          "Pieces of a life that wasn't this one, surfacing the longer you stay."
+        ),
+        h(Sub, {
+          ja:"ここでの生ではなかった人生の断片が、留まるほど浮かび上がる。",
+          ko:"이 삶이 아니었던 어느 삶의 조각들이, 머무를수록 떠오른다."
+        }),
+        h("div", { className:"fragment-list" },
+          EARTH_FRAGMENTS.map(function(frag, idx){
+            var unlocked = (s.earthFragmentsSeen || []).indexOf(idx) !== -1;
+            return h("div", { className:"fragment-item" + (unlocked ? "" : " locked"), key: idx },
+              unlocked
+                ? [
+                    h("span", { key:"t" }, frag.en),
+                    h(Sub, { key:"s", ja:frag.ja, ko:frag.ko })
+                  ]
+                : h("span", { key:"l" },
+                    "···  not yet recovered  ·  まだ取り戻されていない  ·  아직 되찾지 못함"
+                  )
+            );
+          })
+        )
+      ) : null,
       h("div", { className:"q-actions", style:{ marginTop:"24px" } },
         h("button", {
           className:"q-btn primary bi",
@@ -2948,6 +3145,47 @@
     );
   }
 
+  // Hell — "The Ledger." A private, growing record of whatever the visitor
+  // has chosen to confess alongside Hell's daily task (see DailyTasks'
+  // confess-field and useDailyTasks.markDone). Each entry gets a short
+  // reply from HELL_LEDGER_RESPONSES, cycled by position — not meant to
+  // sound personalized, just present.
+  function LedgerScreen(props){
+    var ledger = props.ledger || [];
+    var ordered = ledger.slice().reverse();
+    return h("div", null,
+      h("div", { className:"q-eyebrow" }, "Hell · the ledger"),
+      h(Sub, { ja:"地獄・台帳", ko:"지옥 · 장부" }),
+      h("h2", { className:"q-heading" }, "What you've said to the fire."),
+      h(Sub, { ja:"あなたが炎に語ったこと。", ko:"당신이 불꽃에게 말한 것들." }),
+      h("p", { className:"q-tagline" }, "Every confession you've left here, kept exactly as you wrote it. Nothing is graded. Nothing is erased."),
+      h(Sub, {
+        ja:"ここに残したすべての告白が、書いたままの形で保たれている。採点されることはなく、消されることもない。",
+        ko:"여기 남긴 모든 고백이 당신이 쓴 그대로 보관됩니다. 채점되지 않습니다. 지워지지도 않습니다."
+      }),
+      ordered.length === 0
+        ? h("p", { className:"ledger-empty" },
+            "You haven't confessed anything yet. Mark today's task done and say something, if you want to.  ·  " +
+            "まだ何も告白していない。今日の課題を完了にして、言いたいことがあれば言ってみよう。  ·  " +
+            "아직 아무것도 고백하지 않았습니다. 오늘의 과제를 완료로 표시하고, 하고 싶은 말이 있다면 해보세요."
+          )
+        : h("div", { className:"ledger-list" },
+            ordered.map(function(entry, i){
+              var resp = HELL_LEDGER_RESPONSES[i % HELL_LEDGER_RESPONSES.length];
+              return h("div", { className:"ledger-item", key: entry.date + ":" + i },
+                h("span", { className:"ledger-date" }, entry.date),
+                h("p", null, entry.text),
+                h("span", { className:"ledger-response" }, resp.en),
+                h(Sub, { ja: resp.ja, ko: resp.ko })
+              );
+            })
+          ),
+      h("div", { className:"q-actions", style:{ marginTop:"24px" } },
+        h("button", { className:"q-btn ghost bi", type:"button", onClick: props.onBack }, biLabel("Back", "戻る", "뒤로"))
+      )
+    );
+  }
+
   function GameScreen(props){
     var key = props.doorKey || "earth";
     var styleVars = {
@@ -2966,10 +3204,18 @@
         onOpenTasks: props.onOpenTasks,
         onOpenExplore: props.onOpenExplore,
         onOpenVisions: props.onOpenVisions,
+        onOpenLedger: props.onOpenLedger,
+        unlockedVisions: props.unlockedVisions,
         hasNewVision: props.hasNewVision,
         onDonate: props.onDonate,
         onTip: props.onTip,
         onManageSubscription: props.onManageSubscription
+      });
+    }else if(props.gamePhase === "ledger"){
+      content = h(LedgerScreen, {
+        key: "ledger-" + props.accountId,
+        ledger: (props.dailyTasksState && props.dailyTasksState.ledger) || [],
+        onBack: props.onBackToCharacter
       });
     }else if(props.gamePhase === "lore"){
       content = h(LoreScreen, {
@@ -3224,9 +3470,10 @@
     }
     function handleBackToExplore(){ setGamePhase("explore"); }
     function handleOpenVisions(){ setHasNewVision(false); setGamePhase("visions"); }
+    function handleOpenLedger(){ setGamePhase("ledger"); }
     function handleBackToCharacter(){ setGamePhase("character"); }
-    async function handleMarkDone(){
-      var result = await dailyTasks.markDone(doors.state.myChoice, dateKey(0));
+    async function handleMarkDone(confessionText){
+      var result = await dailyTasks.markDone(doors.state.myChoice, dateKey(0), confessionText);
       if(result && result.ok){
         trackEvent("complete_daily_task", { door: doors.state.myChoice });
         if(result.newVision){
@@ -3356,6 +3603,7 @@
         onOpenTasks: handleOpenTasks,
         onOpenExplore: handleOpenExplore,
         onOpenVisions: handleOpenVisions,
+        onOpenLedger: handleOpenLedger,
         onBackToCharacter: handleBackToCharacter,
         explore3dMarkerIdx: explore3dMarkerIdx,
         onEnterGame: handleEnterGame,
