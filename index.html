@@ -872,6 +872,71 @@
     ]
   };
 
+  // The Chronicle — unlike VISIONS above (personal, streak-gated), this is
+  // a *collective* narrative ladder: each realm's entries unlock for every
+  // visitor at once, the moment that realm's live population (the same
+  // vote counts already shown in Hall/RealmStats/Soul Stats) crosses a
+  // threshold. Nothing to write or store — "unlocked" is just "count >=
+  // at", recomputed from data the app already streams. Read together
+  // across all three realms, the entries are pieces of one throughline the
+  // game hasn't stated outright before: all three doors were built, and
+  // kept, by the same unseen hand.
+  var CHRONICLE_THRESHOLDS = [3, 10, 30];
+
+  var CHRONICLE = {
+    heaven: [
+      { at: 3,
+        title: "Not the Only One", titleJa: "一人ではない", titleKo: "혼자가 아니다",
+        en: "Three souls now wait behind this door with you, though you rarely see them. The light, you realize, was never holding just you — it's been patient with all of you at once, however many arrive.",
+        ja: "今、三つの魂があなたと共にこの扉の向こうで待っている。めったに顔を合わせることはないが。光はあなただけを抱えていたのではないと気づく——何人来ようと、光はずっと皆に辛抱強く向き合ってきたのだ。",
+        ko: "지금 세 영혼이 당신과 함께 이 문 너머에서 기다리고 있다. 좀처럼 서로를 보지는 못하지만. 빛이 당신만을 품고 있던 것이 아니었음을 깨닫는다 — 몇 명이 오든, 빛은 줄곧 모두를 참을성 있게 대해왔다." },
+      { at: 10,
+        title: "Hands That Aren't Yours", titleJa: "あなたのものではない手", titleKo: "당신의 것이 아닌 손",
+        en: "Ten souls deep, and you start noticing the gate at the edge of things more clearly — wireframe, unfinished, exactly where a builder would have stopped for the day. Whoever's building this left mid-stroke. The light didn't make itself.",
+        ja: "十の魂が集まる頃、あらゆるものの端にあるあの門が、はっきりと見えてくる——骨組みのまま、未完成で、作り手がその日の作業を切り上げたちょうどその場所で止まっている。これを作っている何者かは、途中で手を止めて去った。光は、自ら生まれたのではない。",
+        ko: "열 영혼이 쌓일 무렵, 모든 것의 가장자리에 있는 그 문이 더 또렷하게 보이기 시작한다 — 골조뿐인 채 미완성으로, 건축자가 그날의 작업을 멈춘 바로 그 자리에서 멈춰 있다. 이것을 짓고 있는 무언가는 작업 도중에 손을 놓고 떠났다. 빛은 스스로 생겨난 것이 아니다." },
+      { at: 30,
+        title: "The Architect Behind the Light", titleJa: "光の背後にいる建築者", titleKo: "빛 뒤에 있는 건축자",
+        en: "Thirty strong, and the light finally lets something slip: it isn't alone up here either. Something designed this place — the unfinished gate, the seam, the way old names get through on purpose — and whatever it is, it's still working. You wonder if it built the other two doors as well.",
+        ja: "三十に達し、光はついに何かを漏らす——ここでもまた、一人ではないのだと。未完成の門、継ぎ目、古い名前がわざと漏れてくる仕組み——何かがこの場所を設計した。そしてそれは、今もなお作業を続けている。あなたは、それが他の二つの扉も作ったのではないかと思い始める。",
+        ko: "서른에 이르자, 빛은 마침내 무언가를 흘리고 만다 — 이곳 역시 혼자가 아니라는 것을. 미완성의 문, 그 이음매, 오래된 이름이 일부러 흘러 들어오게 하는 방식 — 무언가가 이 장소를 설계했다. 그리고 그것은 지금도 여전히 작업 중이다. 당신은 그것이 다른 두 문도 지었을지 궁금해진다." }
+    ],
+    earth: [
+      { at: 3,
+        title: "Rows Other Than Yours", titleJa: "あなたの畝ではない列", titleKo: "당신의 고랑이 아닌 줄",
+        en: "Three lives are tilling this same soil now, close enough that your shadows sometimes cross without either of you noticing. None of you remember meeting before. The soil, apparently, does.",
+        ja: "今、三つの生がこの同じ土を耕している。互いに気づかぬまま影が重なるほど近くで。誰も以前に会ったことを覚えていない。だが土は、どうやら覚えているらしい。",
+        ko: "지금 세 개의 삶이 이 같은 흙을 갈고 있다. 서로 눈치채지 못한 채 그림자가 겹칠 만큼 가까이에서. 누구도 전에 만난 것을 기억하지 못한다. 하지만 흙은, 아무래도 기억하고 있는 듯하다." },
+      { at: 10,
+        title: "The Hands That Dug This Deep", titleJa: "ここまで深く掘った手", titleKo: "이렇게 깊이 판 손",
+        en: "Ten lives in, and whatever you dig up stops feeling accidental. Someone laid this ground out on purpose — rows, borders, a place for the mismatched one to always go — the same patient hand, you'd swear, that leaves a wireframe gate standing unfinished somewhere far above.",
+        ja: "十の生を重ねる頃、何かを掘り当てても、それはもう偶然には思えなくなる。誰かがこの土地を意図的に配置した——畝、境界、不揃いな一列がいつも置かれる場所——それは、どこか遥か上で骨組みのままの門を未完成にしている、あの辛抱強い手と同じものだと誓って言える。",
+        ko: "열 개의 삶을 지나면, 무언가를 파내도 더 이상 우연처럼 느껴지지 않는다. 누군가 이 땅을 의도적으로 배치했다 — 고랑, 경계, 어긋난 한 줄이 늘 놓이는 자리 — 그것은 저 멀리 위 어딘가에서 골조뿐인 문을 미완성으로 남겨두는, 바로 그 참을성 있는 손과 같다고 장담할 수 있다." },
+      { at: 30,
+        title: "One Ground, Three Doors", titleJa: "一つの大地、三つの扉", titleKo: "하나의 땅, 세 개의 문",
+        en: "Thirty lives deep, and the roots finally tell you where they actually go: down, and sideways, further than any one door's floor should reach. Whatever built the light above and stoked the fire below, built this ground too — and planted all three doors in the same unmarked field.",
+        ja: "三十の生の深さに達し、根はついに本当の行き先を教えてくれる——下へ、そして横へ、一つの扉の床が届くはずのない遠さまで。上の光を作り、下の炎を焚いた何かは、この大地もまた作った——そして三つの扉すべてを、同じ名もなき畑に植えたのだ。",
+        ko: "서른 개의 삶만큼 깊어지자, 뿌리는 마침내 자신이 실제로 어디로 향하는지 알려준다 — 아래로, 그리고 옆으로, 하나의 문의 바닥이 닿아야 할 거리보다 훨씬 멀리. 위의 빛을 만들고 아래의 불을 지핀 무언가가, 이 땅도 만들었다 — 그리고 세 개의 문 모두를 같은 이름 없는 밭에 심었다." }
+    ],
+    hell: [
+      { at: 3,
+        title: "A Crowd in the Dark", titleJa: "闇の中の群衆", titleKo: "어둠 속의 군중",
+        en: "Three others burn near you now, close enough to hear, never close enough to see clearly. None of you asked to share this. The fire doesn't explain why it keeps you in earshot of each other instead of alone.",
+        ja: "今、三人の他者があなたの近くで燃えている。声は聞こえるほど近く、姿ははっきり見えないほど遠い。誰もこれを分かち合うことを望んでいない。炎は、なぜあなたたちを一人にせず互いの声の届く範囲に留めるのか、説明しない。",
+        ko: "지금 세 명의 다른 이들이 당신 가까이에서 불타고 있다. 목소리는 들릴 만큼 가깝고, 모습은 뚜렷이 보이지 않을 만큼 멀다. 누구도 이것을 함께 나누길 바라지 않았다. 불은 왜 당신들을 혼자 두지 않고 서로의 목소리가 닿는 거리에 두는지 설명하지 않는다." },
+      { at: 10,
+        title: "Someone Is Aiming", titleJa: "誰かが狙っている", titleKo: "누군가 겨누고 있다",
+        en: "Ten strong, and the pattern is undeniable: the fire never burns anyone evenly for long. Something is adjusting it, case by case, the way a hand adjusts a dial — which means somewhere, something is watching closely enough to know exactly where each of you hurts.",
+        ja: "十人に達し、その型はもはや否定できない——炎は長くは誰も均等に焼かない。何かがそれを、一人ひとりに合わせて調整している。手が目盛りを合わせるように。つまりどこかで、何かがあなたたち一人ひとりの痛む場所を正確に知るほど、注意深く見ているということだ。",
+        ko: "열 명에 이르자, 그 패턴은 더 이상 부정할 수 없다 — 불은 누구도 오래 고르게 태우지 않는다. 무언가가 그것을 한 사람씩 맞춰 조정하고 있다, 손이 눈금을 맞추듯이. 즉 어딘가에서, 무언가가 당신들 각자가 어디가 아픈지 정확히 알 만큼 주의 깊게 지켜보고 있다는 뜻이다." },
+      { at: 30,
+        title: "The Same Hand, Every Door", titleJa: "すべての扉に、同じ手", titleKo: "모든 문에, 같은 손",
+        en: "Thirty deep, and the voice inside the burn finally says the thing it's been circling: whoever aims this fire also built the light above and dug the ground below. One hand, three doors, three different ways of keeping score. You don't know if that's worse than being punished at random. You suspect it is.",
+        ja: "三十に達し、燃える中の声はついに、ずっと回りくどく言っていたことを口にする——この炎を狙う者は、上の光を作り、下の大地を掘った者でもあると。一つの手、三つの扉、採点の仕方は三通り。それが無作為に罰せられるより悪いことなのか、あなたには分からない。だが、そうだろうと疑っている。",
+        ko: "서른에 이르자, 불타는 안쪽의 목소리는 마침내 줄곧 에둘러 말해온 것을 말한다 — 이 불을 겨누는 자는 위의 빛을 만들고 아래의 땅을 판 자이기도 하다고. 하나의 손, 세 개의 문, 세 가지 다른 채점 방식. 그것이 무작위로 벌 받는 것보다 더 나쁜 일인지 당신은 알 수 없다. 다만 그럴 거라고 의심한다." }
+    ]
+  };
+
   function dateKey(offsetDays){
     var d = new Date();
     if(offsetDays) d.setDate(d.getDate() + offsetDays);
@@ -1900,6 +1965,8 @@
         h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onOpenVisions },
           h("span", { className:"btn-en" }, "Memories", props.hasNewVision ? h("span", { className:"vision-nav-dot" }) : null),
           h("span", { className:"btn-sub" }, "記憶 ・ 기억")),
+        h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onOpenChronicle },
+          biLabel("Chronicle", "年代記", "연대기")),
         h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onDonate },
           biLabel("Support — $3/mo", "サポート — 月3ドル", "후원 — 월 $3")),
         h("span", { className:"char-tip-label" }, "or tip:"),
@@ -2924,6 +2991,64 @@
     );
   }
 
+  // The Chronicle: same locked/teaser layout as VisionsScreen, but driven
+  // by live population (props.counts, already streamed for Hall/
+  // RealmStats/Soul Stats) instead of a personal streak — see CHRONICLE
+  // above. Shows all three realms, same reasoning as VisionsScreen: a
+  // visitor who switches doors should never lose sight of a realm's
+  // chronicle just because it isn't their current one.
+  function ChronicleScreen(props){
+    return h("div", null,
+      h("div", { className:"q-eyebrow" }, "Chronicle"),
+      h(Sub, { ja:"年代記", ko:"연대기" }),
+      h("h2", { className:"q-heading" }, "What the doors remember together."),
+      h(Sub, { ja:"扉たちが共に覚えていること。", ko:"문들이 함께 기억하는 것." }),
+      h("p", { className:"q-tagline" }, "Not yours alone — each realm's chronicle grows as more souls arrive behind its door, whether or not you're the one watching."),
+      h(Sub, {
+        ja:"あなた一人のものではない——それぞれの世界の年代記は、あなたが見ていようといまいと、扉の向こうに集う魂が増えるたびに育っていく。",
+        ko:"당신 혼자만의 것이 아니다 — 각 세계의 연대기는, 당신이 지켜보든 아니든, 문 너머에 모이는 영혼이 늘어날 때마다 자라난다."
+      }),
+      h("div", { className:"vision-groups" },
+        DOORS.map(function(d){
+          var realm = REALMS[d.key];
+          var count = (props.counts && props.counts[d.key]) || 0;
+          return h("div", { key: d.key },
+            h("div", { className:"vision-group-title" },
+              h("span", { className:"dot", style:{ background:"var(--" + d.key + ")" } }),
+              realm.name + (d.key === props.doorKey ? " — your door" : "") + " · " + count + (count === 1 ? " soul" : " souls"),
+              " · ", realm.nameJa, " · ", realm.nameKo
+            ),
+            h("div", { className:"vision-list" },
+              CHRONICLE_THRESHOLDS.map(function(at){
+                var v = (CHRONICLE[d.key] || []).filter(function(x){ return x.at === at; })[0];
+                if(!v) return null;
+                var key = d.key + ":" + at;
+                var unlocked = count >= at;
+                return h("div", { key: key, className:"vision-item" + (unlocked ? " unlocked" : " locked") },
+                  h("span", { className:"vision-day" }, "at " + at + (at === 1 ? " soul" : " souls")),
+                  unlocked
+                    ? [
+                        h("h3", { key:"t" }, v.title),
+                        h(Sub, { key:"ts", ja:v.titleJa, ko:v.titleKo }),
+                        h("p", { key:"b" }, v.en),
+                        h(Sub, { key:"bs", ja:v.ja, ko:v.ko })
+                      ]
+                    : [
+                        h("h3", { key:"t" }, "Not yet reached"),
+                        h(Sub, { key:"ts", ja:"まだ届いていない", ko:"아직 닿지 않았다" })
+                      ]
+                );
+              })
+            )
+          );
+        })
+      ),
+      h("div", { className:"q-actions", style:{ marginTop:"24px" } },
+        h("button", { className:"q-btn ghost bi", type:"button", onClick: props.onBack }, biLabel("Back", "戻る", "뒤로"))
+      )
+    );
+  }
+
   function QuestionScreen(props){
     var realm = REALMS[props.doorKey] || REALMS.earth;
     var others = DOORS.filter(function(d){ return d.key !== props.doorKey; });
@@ -2967,6 +3092,7 @@
         onOpenExplore: props.onOpenExplore,
         onOpenVisions: props.onOpenVisions,
         hasNewVision: props.hasNewVision,
+        onOpenChronicle: props.onOpenChronicle,
         onDonate: props.onDonate,
         onTip: props.onTip,
         onManageSubscription: props.onManageSubscription
@@ -2983,6 +3109,13 @@
         key: "visions-" + props.accountId,
         doorKey: key,
         unlockedVisions: props.unlockedVisions,
+        onBack: props.onBackToCharacter
+      });
+    }else if(props.gamePhase === "chronicle"){
+      content = h(ChronicleScreen, {
+        key: "chronicle-" + key,
+        doorKey: key,
+        counts: props.counts,
         onBack: props.onBackToCharacter
       });
     }else if(props.gamePhase === "tasks"){
@@ -3224,6 +3357,7 @@
     }
     function handleBackToExplore(){ setGamePhase("explore"); }
     function handleOpenVisions(){ setHasNewVision(false); setGamePhase("visions"); }
+    function handleOpenChronicle(){ trackEvent("open_chronicle", { door: doors.state.myChoice }); setGamePhase("chronicle"); }
     function handleBackToCharacter(){ setGamePhase("character"); }
     async function handleMarkDone(){
       var result = await dailyTasks.markDone(doors.state.myChoice, dateKey(0));
@@ -3356,6 +3490,8 @@
         onOpenTasks: handleOpenTasks,
         onOpenExplore: handleOpenExplore,
         onOpenVisions: handleOpenVisions,
+        onOpenChronicle: handleOpenChronicle,
+        counts: doors.state.counts,
         onBackToCharacter: handleBackToCharacter,
         explore3dMarkerIdx: explore3dMarkerIdx,
         onEnterGame: handleEnterGame,
