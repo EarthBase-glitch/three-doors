@@ -816,7 +816,7 @@
   // your current door earns that realm's vision for that day, permanently
   // (see unlockedVisions in useDailyTasks) — the first threads of an
   // actual story for a game that's otherwise just daily-habit mechanics.
-  var VISION_MILESTONES = [3, 7, 30];
+  var VISION_MILESTONES = [3, 7, 30, 100];
 
   var VISIONS = {
     heaven: [
@@ -834,7 +834,12 @@
         title: "What the Light Keeps", titleJa: "光が保つもの", titleKo: "빛이 간직하는 것",
         en: "Thirty days, and the light finally answers the question you stopped asking out loud: it isn't judging you, because it's already decided. What you did with these thirty days is filed somewhere you can't see, kept the way everything here is kept — gently, permanently, without comment.",
         ja: "三十日が経ち、光はついに、あなたがもう口に出すのをやめた問いに答える——裁いていないのは、すでに決めているからだ。この三十日間あなたが何をしたかは、見えない場所に記録されている。ここにあるすべてと同じように、静かに、永遠に、何も言わずに保たれている。",
-        ko: "서른 날이 지나고, 빛은 마침내 당신이 더 이상 소리 내어 묻지 않게 된 질문에 답한다 — 심판하지 않는 것은, 이미 결정했기 때문이다. 이 서른 날 동안 당신이 한 일은 보이지 않는 곳에 기록된다. 이곳의 모든 것이 그러하듯, 조용히, 영원히, 아무 말 없이 간직된 채로." }
+        ko: "서른 날이 지나고, 빛은 마침내 당신이 더 이상 소리 내어 묻지 않게 된 질문에 답한다 — 심판하지 않는 것은, 이미 결정했기 때문이다. 이 서른 날 동안 당신이 한 일은 보이지 않는 곳에 기록된다. 이곳의 모든 것이 그러하듯, 조용히, 영원히, 아무 말 없이 간직된 채로." },
+      { day: 100,
+        title: "The Hundredth Name", titleJa: "百日目の名前", titleKo: "백 번째 이름",
+        en: "One hundred days in, and the seam from the seventh day has widened enough to let something through: the person who used to own the name you kept half-hearing. They don't ask where you've been. They ask if you're staying, the way you'd ask about weather — like your staying was never really in question, only when you'd notice you already had.",
+        ja: "百日目、七日目に見つけた継ぎ目は、何かを通すほど広がっている——あなたが半分だけ聞いていたあの名前の持ち主だ。彼らは、あなたがどこにいたかを尋ねない。あなたが留まるのかと尋ねる。天気を尋ねるときのように、まるであなたが留まることなど初めから疑いの余地がなかったかのように——ただ、あなたがいつそれに気づくかだけが問題だったかのように。",
+        ko: "백 일째, 일곱째 날에 발견한 이음매는 무언가를 통과시킬 만큼 넓어져 있다 — 당신이 반쯤 흘려듣던 그 이름의 주인이다. 그들은 당신이 어디 있었는지 묻지 않는다. 당신이 머무를 것인지를 묻는다. 마치 날씨를 묻듯이, 당신이 머무는 것은 애초에 의심의 여지가 없었다는 듯이 — 다만 당신이 그것을 언제 알아차리느냐만이 문제였다는 듯이." }
     ],
     earth: [
       { day: 3,
@@ -851,7 +856,12 @@
         title: "The Soil Remembers Too", titleJa: "土もまた覚えている", titleKo: "흙도 기억한다",
         en: "Thirty days, and you finally understand what \"starting over\" actually meant: not a blank page, but a used one, scraped almost clean. The soil forgives slowly because it forgets slower still — and somewhere under everything you've built this month, the last life is still faintly readable, if you dig.",
         ja: "三十日が経ち、あなたはようやく「やり直す」という言葉の本当の意味を理解する——白紙ではなく、ほとんどきれいに削られた、使用済みの紙なのだと。土がゆっくり赦すのは、それ以上にゆっくり忘れるからだ。そして今月あなたが築いたものの下には、掘れば読み取れるほど、前の生がまだかすかに残っている。",
-        ko: "서른 날이 지나고, 당신은 마침내 '다시 시작한다'는 말의 진짜 의미를 이해한다 — 백지가 아니라, 거의 깨끗하게 긁어낸, 이미 쓰였던 종이라는 것을. 흙이 천천히 용서하는 것은, 그보다 더 천천히 잊기 때문이다. 그리고 이번 달 당신이 쌓아온 모든 것 아래에는, 파보면 읽힐 만큼, 지난 삶이 아직 희미하게 남아 있다." }
+        ko: "서른 날이 지나고, 당신은 마침내 '다시 시작한다'는 말의 진짜 의미를 이해한다 — 백지가 아니라, 거의 깨끗하게 긁어낸, 이미 쓰였던 종이라는 것을. 흙이 천천히 용서하는 것은, 그보다 더 천천히 잊기 때문이다. 그리고 이번 달 당신이 쌓아온 모든 것 아래에는, 파보면 읽힐 만큼, 지난 삶이 아직 희미하게 남아 있다." },
+      { day: 100,
+        title: "What You Leave for the Next One", titleJa: "次の者へ残すもの", titleKo: "다음 사람을 위해 남기는 것",
+        en: "A hundred days, and you finally dig deep enough to find out why the habits felt inherited: there's a shape underneath, cut exactly like you, waiting its turn the way you once waited for yours. The soil isn't just forgiving you. It's already composing what it'll hand to whoever gets you next.",
+        ja: "百日が経ち、あなたはついに、その癖がなぜ受け継がれたものに感じられたのか分かるほど深く掘り当てる——あなたとまったく同じ形に刻まれた何かが下にあり、かつてあなたが自分の番を待っていたように、その番を待っている。土はあなたを赦しているだけではない。すでに、次にあなたを受け取る誰かへ渡すものを編み始めている。",
+        ko: "백 일이 지나고, 당신은 마침내 그 버릇이 왜 물려받은 것처럼 느껴졌는지 알 만큼 깊이 파낸다 — 당신과 똑같은 모양으로 새겨진 무언가가 그 아래에 있고, 한때 당신이 자신의 차례를 기다렸던 것처럼 그 차례를 기다리고 있다. 흙은 당신을 용서하고 있을 뿐만이 아니다. 이미 다음에 당신을 물려받을 누군가에게 건넬 것을 짜고 있다." }
     ],
     hell: [
       { day: 3,
@@ -868,7 +878,12 @@
         title: "What Burns Off Last", titleJa: "最後に燃え尽きるもの", titleKo: "마지막에 타 없어지는 것",
         en: "Thirty days in the fire, and most of what you carried in has burned away — the excuses first, then the reasons, then the story you told yourself about both. What's left, thirty days clean of all of it, turns out to be smaller than you feared and harder to look at than you expected.",
         ja: "炎の中で三十日、あなたが持ち込んだもののほとんどは燃え尽きた——まず言い訳が、次に理由が、そして両方について自分に語っていた物語が。すべてが燃え尽きた後、三十日分きれいになって残ったものは、恐れていたよりも小さく、予想していたよりも直視しにくいものだった。",
-        ko: "불 속에서 서른 날, 당신이 가지고 들어온 것 대부분이 타 없어졌다 — 먼저 변명이, 다음엔 이유가, 그리고 그 둘에 대해 스스로에게 들려주던 이야기가. 서른 날 만에 그 모든 것에서 벗어나 남은 것은, 두려워했던 것보다 작고, 예상했던 것보다 마주보기 어려운 것이었다." }
+        ko: "불 속에서 서른 날, 당신이 가지고 들어온 것 대부분이 타 없어졌다 — 먼저 변명이, 다음엔 이유가, 그리고 그 둘에 대해 스스로에게 들려주던 이야기가. 서른 날 만에 그 모든 것에서 벗어나 남은 것은, 두려워했던 것보다 작고, 예상했던 것보다 마주보기 어려운 것이었다." },
+      { day: 100,
+        title: "The Thing That Doesn't Burn", titleJa: "燃えないもの", titleKo: "타지 않는 것",
+        en: "A hundred days in the fire, and one thing still hasn't gone: not guilt, which burned first, and not memory, which went not long after. What's left is smaller than either and refuses every flame you're given — the fire has started leaving it alone, the way you leave alone the one thing in a house that isn't yours to burn.",
+        ja: "炎の中で百日、それでも一つだけ消えずに残っているものがある——最初に燃えた罪悪感でもなく、その後すぐに燃え尽きた記憶でもない。残ったものはそのどちらよりも小さく、与えられるどんな炎も拒む——炎はそれをそっとしておくようになった。家の中で、自分のものではないから燃やしてはいけない、たった一つのものをそっとしておくように。",
+        ko: "불 속에서 백 일, 그래도 아직 사라지지 않은 것이 하나 있다 — 가장 먼저 타버린 죄책감도 아니고, 그 뒤 얼마 안 가 타버린 기억도 아니다. 남은 것은 그 둘보다 작고, 주어지는 어떤 불꽃도 거부한다 — 불꽃은 이제 그것을 그냥 내버려 두기 시작했다. 집 안에서, 자신의 것이 아니기에 태워서는 안 될 단 하나의 물건을 그냥 두듯이." }
     ]
   };
 
