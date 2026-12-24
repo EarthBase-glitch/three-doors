@@ -816,7 +816,7 @@
   // your current door earns that realm's vision for that day, permanently
   // (see unlockedVisions in useDailyTasks) — the first threads of an
   // actual story for a game that's otherwise just daily-habit mechanics.
-  var VISION_MILESTONES = [3, 7, 30];
+  var VISION_MILESTONES = [3, 7, 30, 100];
 
   var VISIONS = {
     heaven: [
@@ -834,7 +834,12 @@
         title: "What the Light Keeps", titleJa: "光が保つもの", titleKo: "빛이 간직하는 것",
         en: "Thirty days, and the light finally answers the question you stopped asking out loud: it isn't judging you, because it's already decided. What you did with these thirty days is filed somewhere you can't see, kept the way everything here is kept — gently, permanently, without comment.",
         ja: "三十日が経ち、光はついに、あなたがもう口に出すのをやめた問いに答える——裁いていないのは、すでに決めているからだ。この三十日間あなたが何をしたかは、見えない場所に記録されている。ここにあるすべてと同じように、静かに、永遠に、何も言わずに保たれている。",
-        ko: "서른 날이 지나고, 빛은 마침내 당신이 더 이상 소리 내어 묻지 않게 된 질문에 답한다 — 심판하지 않는 것은, 이미 결정했기 때문이다. 이 서른 날 동안 당신이 한 일은 보이지 않는 곳에 기록된다. 이곳의 모든 것이 그러하듯, 조용히, 영원히, 아무 말 없이 간직된 채로." }
+        ko: "서른 날이 지나고, 빛은 마침내 당신이 더 이상 소리 내어 묻지 않게 된 질문에 답한다 — 심판하지 않는 것은, 이미 결정했기 때문이다. 이 서른 날 동안 당신이 한 일은 보이지 않는 곳에 기록된다. 이곳의 모든 것이 그러하듯, 조용히, 영원히, 아무 말 없이 간직된 채로." },
+      { day: 100,
+        title: "What the Door Was For", titleJa: "扉が何のためにあったか", titleKo: "문이 있던 이유",
+        en: "One hundred days, and the seam from the seventh finally opens — not onto somewhere else, but onto a small room holding nothing but the you that first walked through on day one. The door was never an exit. It was being built around you, the whole time, out of every day you chose to stay.",
+        ja: "百日が経ち、七日目に見つけた継ぎ目がついに開く——どこか別の場所へではなく、最初の日にここへ足を踏み入れたあなた自身だけがいる小さな部屋へ。その扉は出口だったことなど一度もない。あなたが留まり続けたすべての日々から、ずっとあなたの周りに作られていたのだ。",
+        ko: "백 일이 지나고, 일곱째 날에 발견한 그 이음매가 마침내 열린다 — 다른 어딘가가 아니라, 첫날 처음 들어섰던 당신 자신만이 있는 작은 방으로. 그 문은 한 번도 출구였던 적이 없다. 당신이 머물기로 한 모든 날들로, 줄곧 당신을 둘러싸며 지어지고 있었던 것이다." }
     ],
     earth: [
       { day: 3,
@@ -851,7 +856,12 @@
         title: "The Soil Remembers Too", titleJa: "土もまた覚えている", titleKo: "흙도 기억한다",
         en: "Thirty days, and you finally understand what \"starting over\" actually meant: not a blank page, but a used one, scraped almost clean. The soil forgives slowly because it forgets slower still — and somewhere under everything you've built this month, the last life is still faintly readable, if you dig.",
         ja: "三十日が経ち、あなたはようやく「やり直す」という言葉の本当の意味を理解する——白紙ではなく、ほとんどきれいに削られた、使用済みの紙なのだと。土がゆっくり赦すのは、それ以上にゆっくり忘れるからだ。そして今月あなたが築いたものの下には、掘れば読み取れるほど、前の生がまだかすかに残っている。",
-        ko: "서른 날이 지나고, 당신은 마침내 '다시 시작한다'는 말의 진짜 의미를 이해한다 — 백지가 아니라, 거의 깨끗하게 긁어낸, 이미 쓰였던 종이라는 것을. 흙이 천천히 용서하는 것은, 그보다 더 천천히 잊기 때문이다. 그리고 이번 달 당신이 쌓아온 모든 것 아래에는, 파보면 읽힐 만큼, 지난 삶이 아직 희미하게 남아 있다." }
+        ko: "서른 날이 지나고, 당신은 마침내 '다시 시작한다'는 말의 진짜 의미를 이해한다 — 백지가 아니라, 거의 깨끗하게 긁어낸, 이미 쓰였던 종이라는 것을. 흙이 천천히 용서하는 것은, 그보다 더 천천히 잊기 때문이다. 그리고 이번 달 당신이 쌓아온 모든 것 아래에는, 파보면 읽힐 만큼, 지난 삶이 아직 희미하게 남아 있다." },
+      { day: 100,
+        title: "What You Dig Up", titleJa: "掘り出したもの", titleKo: "파헤쳐낸 것",
+        en: "One hundred days, and you finally dig where the soil told you to. What comes up isn't a name — it's a tally, worn into the dirt like growth rings, of everyone this body carried before you got here. You're not the last line of the story. You're the newest layer, already being written for whoever digs next.",
+        ja: "百日が経ち、あなたはついに土が示していた場所を掘る。出てくるのは名前ではない——年輪のように土に刻まれた、あなたがここに来る前にこの体を使った者たちすべての記録だ。あなたは物語の最後の一行ではない。次に掘る誰かのために、すでに書かれ始めている、いちばん新しい層にすぎない。",
+        ko: "백 일이 지나고, 당신은 마침내 흙이 가리켰던 곳을 판다. 나오는 것은 이름이 아니다 — 나이테처럼 흙에 새겨진, 당신이 오기 전 이 몸을 거쳐간 모든 이들의 기록이다. 당신은 이야기의 마지막 줄이 아니다. 다음에 팔 누군가를 위해 이미 쓰이기 시작한, 가장 새로운 층일 뿐이다." }
     ],
     hell: [
       { day: 3,
@@ -868,7 +878,12 @@
         title: "What Burns Off Last", titleJa: "最後に燃え尽きるもの", titleKo: "마지막에 타 없어지는 것",
         en: "Thirty days in the fire, and most of what you carried in has burned away — the excuses first, then the reasons, then the story you told yourself about both. What's left, thirty days clean of all of it, turns out to be smaller than you feared and harder to look at than you expected.",
         ja: "炎の中で三十日、あなたが持ち込んだもののほとんどは燃え尽きた——まず言い訳が、次に理由が、そして両方について自分に語っていた物語が。すべてが燃え尽きた後、三十日分きれいになって残ったものは、恐れていたよりも小さく、予想していたよりも直視しにくいものだった。",
-        ko: "불 속에서 서른 날, 당신이 가지고 들어온 것 대부분이 타 없어졌다 — 먼저 변명이, 다음엔 이유가, 그리고 그 둘에 대해 스스로에게 들려주던 이야기가. 서른 날 만에 그 모든 것에서 벗어나 남은 것은, 두려워했던 것보다 작고, 예상했던 것보다 마주보기 어려운 것이었다." }
+        ko: "불 속에서 서른 날, 당신이 가지고 들어온 것 대부분이 타 없어졌다 — 먼저 변명이, 다음엔 이유가, 그리고 그 둘에 대해 스스로에게 들려주던 이야기가. 서른 날 만에 그 모든 것에서 벗어나 남은 것은, 두려워했던 것보다 작고, 예상했던 것보다 마주보기 어려운 것이었다." },
+      { day: 100,
+        title: "The Voice Gets Its Say", titleJa: "声がついに語られる", titleKo: "목소리가 마침내 말하다",
+        en: "One hundred days, and the voice from the seventh — the one that only ever asked to be heard — finally finishes what it came to say. The fire doesn't stop for it. Nothing here forgives on a schedule. But for the length of one sentence, something that spent a lifetime unheard gets to be the only sound in the room.",
+        ja: "百日が経ち、七日目のあの声——ただ聞いてほしいとだけ求めていたあの声——が、ついに言いたかったことを語り終える。炎はそのために止まったりはしない。ここでは何も予定通りには赦されない。だが、たった一文の長さの間だけ、生涯ずっと聞かれなかったその何かが、この部屋で唯一の音になる。",
+        ko: "백 일이 지나고, 일곱째 날의 그 목소리 — 그저 들어달라고만 했던 그 목소리 — 가 마침내 하고 싶었던 말을 끝맺는다. 불꽃은 그것을 위해 멈추지 않는다. 이곳에서는 아무것도 예정대로 용서받지 않는다. 하지만 단 한 문장의 길이 동안, 평생 들리지 않았던 그것이 이 방에서 유일한 소리가 된다." }
     ]
   };
 
