@@ -872,6 +872,54 @@
     ]
   };
 
+  // Reincarnation-only: a trait every new arrival already carries, picked
+  // deterministically from their own account id — not random on every
+  // render, not tied to the streak ladder above. Where the Memories above
+  // are earned story beats, this is read the moment you arrive: the body
+  // you were handed already has a history you didn't live, exactly as the
+  // realm's own tagline says. No Firestore field needed — same accountId
+  // always lands on the same trait.
+  var EARTH_TRAITS = [
+    { en:"Your hands already know how to coax a stubborn lock.", ja:"あなたの手は、すでに頑固な錠をなだめる術を知っている。", ko:"당신의 손은 이미 고집 센 자물쇠를 달래는 법을 알고 있다." },
+    { en:"You flinch at a sound you've never actually heard before.", ja:"実際には聞いたことのない音に、あなたは身をすくめる。", ko:"실제로는 들어본 적 없는 소리에, 당신은 움찔한다." },
+    { en:"Your left hand remembers a grip your right hand never learned.", ja:"左手は、右手が一度も覚えなかった握り方を覚えている。", ko:"왼손은 오른손이 한 번도 배운 적 없는 쥐는 법을 기억한다." },
+    { en:"You hum three notes of a song you've never heard the rest of.", ja:"あなたは、続きを聞いたことのない歌の三つの音を口ずさむ。", ko:"당신은 나머지를 들어본 적 없는 노래의 세 음을 흥얼거린다." },
+    { en:"Your feet already know the shape of stairs that aren't here.", ja:"あなたの足は、ここにはない階段の形をすでに知っている。", ko:"당신의 발은 여기 없는 계단의 모양을 이미 알고 있다." },
+    { en:"You reach to close a door that was never opened.", ja:"開けられたことのない扉を、あなたは閉めようと手を伸ばす。", ko:"열린 적 없는 문을 당신은 닫으려 손을 뻗는다." },
+    { en:"A taste you've never eaten still makes your mouth water.", ja:"食べたことのない味に、あなたの口はまだ唾液を溜める。", ko:"먹어본 적 없는 맛에도 당신의 입에는 여전히 침이 고인다." },
+    { en:"You know exactly how long to wait before knocking twice.", ja:"二度ノックするまで、どれくらい待てばいいか、あなたは正確に知っている。", ko:"두 번 노크하기 전 얼마나 기다려야 하는지, 당신은 정확히 안다." }
+  ];
+
+  function traitForAccount(accountId){
+    var str = String(accountId || "");
+    var hash = 0;
+    for(var i = 0; i < str.length; i++){ hash = (hash * 31 + str.charCodeAt(i)) >>> 0; }
+    return EARTH_TRAITS[hash % EARTH_TRAITS.length];
+  }
+
+  // Hell-only: a status line driven by a lifetime count of completed Hell
+  // tasks (totalHellTasks, see useDailyTasks below) rather than the streak
+  // the Memories above use — this one never resets when a streak breaks,
+  // matching "the fire remembers your name" more literally than a counter
+  // that forgets every missed day.
+  var HELL_AIM_TIERS = [
+    { min:0,  en:"The fire burns you evenly. It hasn't learned your shape yet.", ja:"炎はあなたを均等に焼いている。まだあなたの形を覚えていない。", ko:"불꽃은 당신을 고르게 태운다. 아직 당신의 모양을 익히지 못했다." },
+    { min:1,  en:"It's starting to notice where you flinch.", ja:"あなたがどこですくむのか、それは気づき始めている。", ko:"당신이 어디서 움츠리는지, 불꽃은 알아차리기 시작했다." },
+    { min:5,  en:"The fire is learning to aim.", ja:"炎は狙いを覚えつつある。", ko:"불꽃은 겨냥을 익혀가고 있다." },
+    { min:15, en:"It rarely misses now.", ja:"今ではめったに外さない。", ko:"이제는 좀처럼 빗나가지 않는다." },
+    { min:30, en:"It burns exactly what's guilty, and nothing else.", ja:"罪のある部分だけを焼き、それ以外には触れない。", ko:"죄가 있는 부분만을 태우고, 그 외에는 손대지 않는다." },
+    { min:60, en:"There's almost nothing left for it to find.", ja:"もはや見つけるものがほとんど残っていない。", ko:"이제 찾아낼 것이 거의 남아있지 않다." }
+  ];
+
+  function hellAimStatus(totalHellTasks){
+    var n = totalHellTasks || 0;
+    var chosen = HELL_AIM_TIERS[0];
+    for(var i = 0; i < HELL_AIM_TIERS.length; i++){
+      if(n >= HELL_AIM_TIERS[i].min) chosen = HELL_AIM_TIERS[i];
+    }
+    return chosen;
+  }
+
   function dateKey(offsetDays){
     var d = new Date();
     if(offsetDays) d.setDate(d.getDate() + offsetDays);
@@ -912,13 +960,13 @@
   // actually pay for moving to a different door.
   function useDailyTasks(accountId){
     var dbRef = useRef(null);
-    var _s = useState({ streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], resolvedFor:null });
+    var _s = useState({ streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], totalHellTasks:0, resolvedFor:null });
     var state = _s[0], setState = _s[1];
     var loaded = !accountId || state.resolvedFor === accountId;
 
     useEffect(function(){
       if(!accountId){
-        setState(function(s){ return Object.assign({}, s, { streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], resolvedFor:null }); });
+        setState(function(s){ return Object.assign({}, s, { streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], totalHellTasks:0, resolvedFor:null }); });
         return;
       }
       var cancelled = false;
@@ -938,6 +986,7 @@
             points: (found && found.points) || 0,
             lastCompletedDate: (found && found.lastCompletedDate) || null,
             unlockedVisions: (found && found.unlockedVisions) || [],
+            totalHellTasks: (found && found.totalHellTasks) || 0,
             resolvedFor: accountId
           });
         }
@@ -951,6 +1000,7 @@
       var nextStreak = wasYesterday ? state.streak + 1 : 1;
       var nextPoints = state.points + POINTS_PER_TASK;
       var nextUnlocked = state.unlockedVisions.slice();
+      var nextTotalHellTasks = state.totalHellTasks + (realmKey === "hell" ? 1 : 0);
       var newVision = null;
       if(VISION_MILESTONES.indexOf(nextStreak) !== -1){
         var visionKey = realmKey + ":" + nextStreak;
@@ -964,15 +1014,15 @@
         try{
           // A full set(), not update() — matches the existing shape of this
           // doc, so every field this doc holds has to be listed here or it
-          // gets dropped, unlockedVisions included.
+          // gets dropped, unlockedVisions and totalHellTasks included.
           await ns.doc("dailytasks/" + accountId).set({
-            realm: realmKey, streak: nextStreak, points: nextPoints, lastCompletedDate: today, unlockedVisions: nextUnlocked
+            realm: realmKey, streak: nextStreak, points: nextPoints, lastCompletedDate: today, unlockedVisions: nextUnlocked, totalHellTasks: nextTotalHellTasks
           });
         }catch(e){
           return { ok:false };
         }
       }
-      setState(function(s){ return Object.assign({}, s, { streak:nextStreak, points:nextPoints, lastCompletedDate:today, unlockedVisions:nextUnlocked }); });
+      setState(function(s){ return Object.assign({}, s, { streak:nextStreak, points:nextPoints, lastCompletedDate:today, unlockedVisions:nextUnlocked, totalHellTasks:nextTotalHellTasks }); });
       return { ok:true, newVision: newVision };
     }
 
@@ -1747,6 +1797,8 @@
     var manageStatus = _ms[0], setManageStatus = _ms[1];
     var _mb = useState(false);
     var manageBusy = _mb[0], setManageBusy = _mb[1];
+    var _on = useState("");
+    var oldNameDraft = _on[0], setOldNameDraft = _on[1];
 
     async function handleManageClick(){
       setManageStatus(null);
@@ -1796,7 +1848,7 @@
       if(toastTimer.current) clearTimeout(toastTimer.current);
       toastTimer.current = setTimeout(function(){ setToast(false); }, 1400);
       return function(){ if(toastTimer.current) clearTimeout(toastTimer.current); };
-    }, [character.skin, character.outfit, character.gender, loaded]);
+    }, [character.skin, character.outfit, character.gender, character.heavenOldName, character.heavenNameSeen, loaded]);
 
     function update(patch){
       setCharacter(function(c){ return Object.assign({}, c, patch); });
@@ -1804,6 +1856,63 @@
 
     var outfit = OUTFITS.filter(function(o){ return o.id === character.outfit; })[0] || OUTFITS[0];
     var realm = REALMS[props.doorKey] || REALMS.earth;
+
+    var heavenBlock = null;
+    if(props.doorKey === "heaven"){
+      var heavenVisionUnlocked = (props.unlockedVisions || []).indexOf("heaven:3") !== -1;
+      if(character.heavenOldName){
+        heavenBlock = h("div", { className:"escape-block" },
+          h("p", { className:"q-tagline" }, "The light still answers to " + character.heavenOldName + "."),
+          h(Sub, { ja:"光は今も「" + character.heavenOldName + "」と呼びかける。", ko:"빛은 지금도 \"" + character.heavenOldName + "\"라 부른다." })
+        );
+      }else if(character.heavenNameSeen){
+        heavenBlock = h("div", { className:"escape-block" },
+          h("p", { className:"q-tagline" }, "You let the name go. The light hasn't tried again since."),
+          h(Sub, { ja:"あなたはその名を手放した。それ以来、光は二度と試していない。", ko:"당신은 그 이름을 흘려보냈다. 그 뒤로 빛은 다시 시도하지 않았다." })
+        );
+      }else if(heavenVisionUnlocked){
+        heavenBlock = h("form", {
+            className:"escape-block",
+            onSubmit: function(e){
+              e.preventDefault();
+              var v = oldNameDraft.trim().slice(0, 40);
+              if(!v) return;
+              update({ heavenOldName: v, heavenNameSeen: true });
+            }
+          },
+          h("span", { className:"field-label" }, "The light is letting a name through"),
+          h(Sub, { ja:"光がひとつの名前を通している", ko:"빛이 하나의 이름을 흘려보내고 있다" }),
+          h("p", { className:"q-tagline" }, "Say it before it fades — the one you were called, before here."),
+          h(Sub, {
+            ja:"また消える前に、言ってみよう——ここに来る前、あなたがそう呼ばれていた名を。",
+            ko:"다시 사라지기 전에 말해보라 — 이곳에 오기 전, 당신이 불리던 그 이름을."
+          }),
+          h("div", { className:"field" },
+            h("input", {
+              type:"text", maxLength:40, placeholder:"The name you heard  ·  聞こえた名前  ·  들린 이름",
+              "aria-label":"The name you heard",
+              value: oldNameDraft, onChange: function(e){ setOldNameDraft(e.target.value); }
+            })
+          ),
+          h("div", { className:"lore-actions" },
+            h("button", { className:"q-btn primary bi", type:"submit", disabled: !oldNameDraft.trim() },
+              biLabel("Keep it", "刻んでおく", "간직하기")),
+            h("button", { className:"q-btn ghost bi", type:"button", onClick: function(){ update({ heavenNameSeen: true }); } },
+              biLabel("Let it go", "手放す", "흘려보내기"))
+          )
+        );
+      }
+    }
+
+    var earthTraitBlock = props.doorKey === "earth" ? (function(){
+      var trait = traitForAccount(accountId);
+      return h("div", { className:"escape-block" },
+        h("span", { className:"field-label" }, "Something in you remembers what you never lived"),
+        h(Sub, { ja:"あなたの中の何かが、生きたことのないことを覚えている", ko:"당신 안의 무언가가, 살아본 적 없는 것을 기억하고 있다" }),
+        h("p", { className:"q-tagline" }, trait.en),
+        h(Sub, { ja: trait.ja, ko: trait.ko })
+      );
+    })() : null;
 
     return h("div", null,
       h("div", { className:"q-eyebrow" }, "Character"),
@@ -1815,6 +1924,7 @@
         ja:"これが、これからあなたと共に歩む者だ。サインインしているので、どこへでもついてくる。",
         ko:"이것이 지금부터 당신과 함께 걷는 존재다. 로그인되어 있으니 어디든 따라온다."
       }),
+      earthTraitBlock,
       h("div", { className:"char-layout" },
         h("div", { className:"char-preview" },
           h(AvatarPreview, { skin: character.skin, outfit: outfit }),
@@ -1890,6 +2000,7 @@
           }, biLabel("Save & continue", "保存して進む", "저장하고 계속하기"))
         ) : null
       ),
+      heavenBlock,
       h("div", { className:"char-lore-link" },
         h("button", { className:"q-btn ghost tiny bi", type:"button", onClick: props.onOpenTasks },
           biLabel("Today's tasks", "今日の課題", "오늘의 과제")),
@@ -2082,6 +2193,8 @@
         ja: (s.streak > 0 ? "連続" + s.streak + "日" : "まだ記録なし") + "・" + s.points + "ポイント",
         ko: (s.streak > 0 ? "연속 " + s.streak + "일" : "아직 기록 없음") + " · " + s.points + "포인트"
       }),
+      props.doorKey === "hell" ? h("p", { className:"q-tagline", style:{ marginTop:"14px" } }, hellAimStatus(s.totalHellTasks).en) : null,
+      props.doorKey === "hell" ? h(Sub, { ja: hellAimStatus(s.totalHellTasks).ja, ko: hellAimStatus(s.totalHellTasks).ko }) : null,
       h("div", { className:"q-actions", style:{ marginTop:"24px" } },
         h("button", {
           className:"q-btn primary bi",
@@ -2967,6 +3080,7 @@
         onOpenExplore: props.onOpenExplore,
         onOpenVisions: props.onOpenVisions,
         hasNewVision: props.hasNewVision,
+        unlockedVisions: props.unlockedVisions,
         onDonate: props.onDonate,
         onTip: props.onTip,
         onManageSubscription: props.onManageSubscription
