@@ -816,7 +816,11 @@
   // your current door earns that realm's vision for that day, permanently
   // (see unlockedVisions in useDailyTasks) — the first threads of an
   // actual story for a game that's otherwise just daily-habit mechanics.
-  var VISION_MILESTONES = [3, 7, 30];
+  // Day 100 is a capstone added after 3/7/30 — each realm's entry below
+  // deliberately resolves a thread left open by its own day 3/7/30 visions
+  // (the seam in Heaven, the inherited habit in Reincarnation, the voice
+  // in Hell) rather than starting a new one.
+  var VISION_MILESTONES = [3, 7, 30, 100];
 
   var VISIONS = {
     heaven: [
@@ -834,7 +838,12 @@
         title: "What the Light Keeps", titleJa: "光が保つもの", titleKo: "빛이 간직하는 것",
         en: "Thirty days, and the light finally answers the question you stopped asking out loud: it isn't judging you, because it's already decided. What you did with these thirty days is filed somewhere you can't see, kept the way everything here is kept — gently, permanently, without comment.",
         ja: "三十日が経ち、光はついに、あなたがもう口に出すのをやめた問いに答える——裁いていないのは、すでに決めているからだ。この三十日間あなたが何をしたかは、見えない場所に記録されている。ここにあるすべてと同じように、静かに、永遠に、何も言わずに保たれている。",
-        ko: "서른 날이 지나고, 빛은 마침내 당신이 더 이상 소리 내어 묻지 않게 된 질문에 답한다 — 심판하지 않는 것은, 이미 결정했기 때문이다. 이 서른 날 동안 당신이 한 일은 보이지 않는 곳에 기록된다. 이곳의 모든 것이 그러하듯, 조용히, 영원히, 아무 말 없이 간직된 채로." }
+        ko: "서른 날이 지나고, 빛은 마침내 당신이 더 이상 소리 내어 묻지 않게 된 질문에 답한다 — 심판하지 않는 것은, 이미 결정했기 때문이다. 이 서른 날 동안 당신이 한 일은 보이지 않는 곳에 기록된다. 이곳의 모든 것이 그러하듯, 조용히, 영원히, 아무 말 없이 간직된 채로." },
+      { day: 100,
+        title: "The Door Opens", titleJa: "扉が開く", titleKo: "문이 열리다",
+        en: "A hundred days, and the seam you noticed at day seven finally widens — the door someone forgot to finish building is finished now, and it was always facing toward you, not away. Through it: everything the light has been quietly keeping in your name since day thirty, filed and waiting. You don't have to walk through. You only had to still be here, listening, when it opened.",
+        ja: "百日が経ち、七日目に気づいた継ぎ目がついに広がる——誰かが作りかけて忘れた扉が、ついに完成した。それは最初から、遠ざかる方向ではなく、あなたの方を向いていた。その向こうには、三十日目から光が静かにあなたの名のもとに保管してきたすべてが、整理されて待っている。くぐる必要はない。ただ、それが開いたとき、まだここにいて耳を澄ませていればよかっただけだ。",
+        ko: "백 일이 지나고, 일곱째 날 알아챘던 그 이음매가 마침내 넓어진다 — 누군가 짓다가 잊어버린 문이 이제 완성되었고, 그것은 처음부터 멀어지는 쪽이 아니라 당신을 향해 있었다. 그 너머에는, 서른째 날부터 빛이 당신의 이름으로 조용히 간직해온 모든 것이 정리된 채 기다리고 있다. 통과할 필요는 없다. 그저 문이 열렸을 때, 여전히 이곳에서 귀 기울이고 있으면 되었을 뿐이다." }
     ],
     earth: [
       { day: 3,
@@ -851,7 +860,12 @@
         title: "The Soil Remembers Too", titleJa: "土もまた覚えている", titleKo: "흙도 기억한다",
         en: "Thirty days, and you finally understand what \"starting over\" actually meant: not a blank page, but a used one, scraped almost clean. The soil forgives slowly because it forgets slower still — and somewhere under everything you've built this month, the last life is still faintly readable, if you dig.",
         ja: "三十日が経ち、あなたはようやく「やり直す」という言葉の本当の意味を理解する——白紙ではなく、ほとんどきれいに削られた、使用済みの紙なのだと。土がゆっくり赦すのは、それ以上にゆっくり忘れるからだ。そして今月あなたが築いたものの下には、掘れば読み取れるほど、前の生がまだかすかに残っている。",
-        ko: "서른 날이 지나고, 당신은 마침내 '다시 시작한다'는 말의 진짜 의미를 이해한다 — 백지가 아니라, 거의 깨끗하게 긁어낸, 이미 쓰였던 종이라는 것을. 흙이 천천히 용서하는 것은, 그보다 더 천천히 잊기 때문이다. 그리고 이번 달 당신이 쌓아온 모든 것 아래에는, 파보면 읽힐 만큼, 지난 삶이 아직 희미하게 남아 있다." }
+        ko: "서른 날이 지나고, 당신은 마침내 '다시 시작한다'는 말의 진짜 의미를 이해한다 — 백지가 아니라, 거의 깨끗하게 긁어낸, 이미 쓰였던 종이라는 것을. 흙이 천천히 용서하는 것은, 그보다 더 천천히 잊기 때문이다. 그리고 이번 달 당신이 쌓아온 모든 것 아래에는, 파보면 읽힐 만큼, 지난 삶이 아직 희미하게 남아 있다." },
+      { day: 100,
+        title: "What Was Left Under the Mat", titleJa: "マットの下に残されたもの", titleKo: "매트 밑에 남겨진 것",
+        en: "A hundred days, and you finally dig where the soil told you, at day thirty, that you could. What's buried isn't a body or a name — it's a note, worn into the dirt the way the habit was worn into you: short, plain, addressed to whoever came next. It says the same thing the soil has been saying all along, just in handwriting you recognize as almost your own.",
+        ja: "百日が経ち、あなたはついに掘る——三十日目に土があなたに、そうしてもいいと告げた場所を。埋まっているのは体でも名前でもない——癖があなたに刻まれたのと同じように土に刻まれた、一枚の書き置きだ。短く、飾り気なく、次に来る誰かへ宛てて。それは土がずっと言い続けてきたことと同じことを、ほとんど自分の筆跡のような字で書いている。",
+        ko: "백 일이 지나고, 당신은 마침내 판다 — 서른째 날 흙이 당신에게 그래도 된다고 말했던 그 자리를. 묻혀 있는 것은 몸도 이름도 아니다 — 버릇이 당신에게 새겨졌던 것처럼 흙에 새겨진, 한 장의 쪽지다. 짧고, 꾸밈없이, 다음에 올 누군가에게 쓰여 있다. 그것은 흙이 줄곧 해오던 말과 같은 말을, 거의 당신 자신의 필체처럼 보이는 글씨로 적고 있다." }
     ],
     hell: [
       { day: 3,
@@ -868,7 +882,12 @@
         title: "What Burns Off Last", titleJa: "最後に燃え尽きるもの", titleKo: "마지막에 타 없어지는 것",
         en: "Thirty days in the fire, and most of what you carried in has burned away — the excuses first, then the reasons, then the story you told yourself about both. What's left, thirty days clean of all of it, turns out to be smaller than you feared and harder to look at than you expected.",
         ja: "炎の中で三十日、あなたが持ち込んだもののほとんどは燃え尽きた——まず言い訳が、次に理由が、そして両方について自分に語っていた物語が。すべてが燃え尽きた後、三十日分きれいになって残ったものは、恐れていたよりも小さく、予想していたよりも直視しにくいものだった。",
-        ko: "불 속에서 서른 날, 당신이 가지고 들어온 것 대부분이 타 없어졌다 — 먼저 변명이, 다음엔 이유가, 그리고 그 둘에 대해 스스로에게 들려주던 이야기가. 서른 날 만에 그 모든 것에서 벗어나 남은 것은, 두려워했던 것보다 작고, 예상했던 것보다 마주보기 어려운 것이었다." }
+        ko: "불 속에서 서른 날, 당신이 가지고 들어온 것 대부분이 타 없어졌다 — 먼저 변명이, 다음엔 이유가, 그리고 그 둘에 대해 스스로에게 들려주던 이야기가. 서른 날 만에 그 모든 것에서 벗어나 남은 것은, 두려워했던 것보다 작고, 예상했던 것보다 마주보기 어려운 것이었다." },
+      { day: 100,
+        title: "What the Fire Finally Shows You", titleJa: "炎がついに見せるもの", titleKo: "불꽃이 마침내 보여주는 것",
+        en: "A hundred days, and the fire — now aimed so precisely it barely burns at all — finally shows you what it's been aiming at this whole time: not your worst moment, but the voice from day seven, still waiting to be heard, sitting exactly where the smaller self from day thirty stood. You look at it directly for the first time. It doesn't flinch. Neither, for once, do you.",
+        ja: "百日が経ち、今ではほとんど燃えないほど精密に狙いを定めた炎が、ずっと何を狙っていたのかをついに見せる——あなたの最悪の瞬間ではなく、七日目からまだ聞かれるのを待っていたあの声、三十日目に立っていたあの小さな自分がいた場所に、そのまま座っている。あなたは初めてそれを直視する。それはひるまない。そして、一度だけ、あなたもひるまない。",
+        ko: "백 일이 지나고, 이제는 거의 타지 않을 만큼 정밀하게 겨냥된 불꽃이, 그동안 내내 무엇을 겨냥해왔는지 마침내 보여준다 — 당신의 최악의 순간이 아니라, 일곱째 날부터 여전히 들어주기를 기다리던 그 목소리가, 서른째 날 서 있던 그 작은 자신이 있던 바로 그 자리에 앉아 있다. 당신은 처음으로 그것을 똑바로 바라본다. 그것은 움츠러들지 않는다. 그리고 이번만큼은, 당신도 그러지 않는다." }
     ]
   };
 
