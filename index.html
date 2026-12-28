@@ -872,6 +872,73 @@
     ]
   };
 
+  // Three further one-time unlocks, each shaped differently and tied to a
+  // different trigger than the day-streak Visions above, so each realm's
+  // story grows a different way:
+  //  - Heaven's is a single "arrival" vision, earned just by being there,
+  //    not by any streak — the opposite of something you have to earn.
+  //  - Earth's "Body Memory" fragments unlock on *cumulative* completed
+  //    tasks in Earth (earthTaskTotal), so a broken streak never erases
+  //    progress toward them — fits a realm about inheritance, not discipline.
+  //  - Hell's "Ledger" entries unlock on *broken* streaks while Hell is your
+  //    door (hellBreakTotal) — the one realm where failing is what the
+  //    story remembers, matching "the fire remembers your name."
+  // All three reuse the same unlockedVisions array and dailytasks/{id} doc
+  // as the Visions above (no new collection, no firestore.rules change).
+
+  var ARRIVAL_VISIONS = {
+    heaven: {
+      title: "Before the Name", titleJa: "名前の前に", titleKo: "이름이 있기 전에",
+      en: "The first thing the light shows you is nothing at all — just brightness, long enough that you stop flinching from it. Then your hands. Then the room. Nobody tells you your name here; the light assumes, for now, that you don't need it back yet.",
+      ja: "光が最初に見せるものは、何もない——ただの眩しさだ。たじろがなくなるまで、それが続く。次にあなたの手。それから部屋。ここでは誰もあなたの名前を教えてくれない。光はまだ、それを返す必要がないと思っているのだ。",
+      ko: "빛이 가장 먼저 보여주는 것은 아무것도 아니다 — 그저 밝음뿐이다. 움찔하지 않게 될 때까지 그것이 이어진다. 그다음은 당신의 손. 그다음은 방. 여기서는 아무도 당신의 이름을 말해주지 않는다. 빛은 아직, 그것을 돌려줄 필요가 없다고 여기고 있다."
+    }
+  };
+
+  var FRAGMENT_MILESTONES = [5, 15, 40];
+
+  var FRAGMENTS = {
+    earth: [
+      { count: 5,
+        title: "A Small, Borrowed Reflex", titleJa: "小さな、借り物の反射", titleKo: "작고, 빌려온 반사",
+        en: "Five mornings of small chores in, and your body flinches at a sound before you've consciously heard it. That reflex isn't new. It's rented space — muscle memory from whoever wore this life before you, still paying off its debts in your shoulders.",
+        ja: "小さな用事を五朝こなした頃、まだ意識して聞く前に、あなたの体は物音に身をすくめる。その反射は新しいものではない。この命を以前まとっていた誰かから借りた場所であり、いまもあなたの肩の中でその借りを返し続けている。",
+        ko: "작은 집안일을 닷새 해낸 무렵, 의식적으로 듣기도 전에 당신의 몸은 소리에 움찔한다. 그 반사는 새로운 것이 아니다. 이 삶을 전에 걸쳤던 누군가로부터 빌린 자리이며, 지금도 당신의 어깨 안에서 그 빚을 갚아가고 있다." },
+      { count: 15,
+        title: "The Grammar of a Stranger's Day", titleJa: "見知らぬ者の一日の文法", titleKo: "낯선 이의 하루가 가진 문법",
+        en: "Fifteen days of small upkeep, and you notice you now reach for the glass before you're thirsty, make the bed before you're told to. You've learned someone else's rhythm without meaning to. The soil doesn't return what it borrows cleanly — it returns it worn into shape.",
+        ja: "小さな暮らしの世話を十五日続けて、喉が渇く前にコップへ手を伸ばし、言われる前にベッドを整えている自分に気づく。知らぬ間に、誰か他の者のリズムを覚えてしまったのだ。土は借りたものをきれいなまま返しはしない——使い込まれ、形になったまま返してくる。",
+        ko: "작은 살림을 돌본 지 열닷새, 목이 마르기도 전에 컵으로 손을 뻗고, 누가 시키기도 전에 이불을 정리하는 자신을 알아챈다. 자신도 모르는 새, 다른 누군가의 리듬을 익혀버린 것이다. 흙은 빌린 것을 깨끗이 돌려주지 않는다 — 닳아서 모양이 든 채로 돌려준다." },
+      { count: 40,
+        title: "Enough of You Now to Keep", titleJa: "もう留めておくだけのあなたがいる", titleKo: "이제 지닐 만큼의 당신",
+        en: "Forty days of hands doing small, ordinary things, and the inherited reflexes have mostly gone quiet. What's left moving these hands now is mostly you — assembled slowly, the same unglamorous way anything real gets built: one glass of water, one made bed, at a time.",
+        ja: "小さく、ありふれたことをする手で四十日が過ぎ、受け継いだ反射はほとんど静かになった。今この手を動かしているのは、大部分があなた自身だ——本物が作られる時はいつもそうであるように、地味に、ゆっくりと組み立てられた。コップ一杯の水、整えたベッド一つ、その積み重ねで。",
+        ko: "작고 평범한 일을 하는 손으로 마흔 날이 지나고, 물려받은 반사는 거의 조용해졌다. 지금 이 손을 움직이는 것은 대부분 당신 자신이다 — 진짜가 만들어질 때 늘 그렇듯, 소박하게, 천천히 조립된 것. 물 한 잔, 정리한 이불 한 채, 그렇게 하나씩 쌓여서." }
+    ]
+  };
+
+  var LEDGER_MILESTONES = [1, 3, 7];
+
+  var LEDGER = {
+    hell: [
+      { count: 1,
+        title: "The Fire Writes It Down", titleJa: "炎はそれを記す", titleKo: "불꽃이 그것을 적어둔다",
+        en: "You missed a day, and the fire didn't simply let the count reset and forget — it kept the old number somewhere, the way a debt doesn't vanish just because the payments stopped. Nothing is said about it. Something is, now, remembered.",
+        ja: "あなたは一日を逃した。だが炎は数字をただリセットして忘れたりはしなかった——支払いが止まったからといって借金が消えないのと同じように、古い数字をどこかに留めておいたのだ。何も言われはしない。ただ、何かが今、記憶されている。",
+        ko: "당신은 하루를 놓쳤다. 하지만 불꽃은 그저 숫자를 초기화하고 잊어버리지 않았다 — 지불이 멈췄다고 빚이 사라지지 않는 것처럼, 옛 숫자를 어딘가에 남겨두었다. 아무 말도 하지 않는다. 다만 지금, 무언가가 기억되고 있다." },
+      { count: 3,
+        title: "A Ledger, Not a Lecture", titleJa: "説教ではなく、台帳", titleKo: "설교가 아니라, 장부",
+        en: "Three broken streaks, and you understand the fire isn't angry about any of them — anger would mean it expected better. It's simply keeping score, the oldest and least personal kind of memory there is, filed next to every other debt it's ever kept.",
+        ja: "連続記録が三度途切れ、あなたは理解する——炎はそのどれにも怒ってはいない。怒るということは、もっと良い結果を期待していたということだからだ。炎はただ記録しているだけ。最も古く、最も個人的でない種類の記憶を、これまで抱えてきた他のあらゆる借りの隣にファイルしている。",
+        ko: "연속 기록이 세 번 끊기고, 당신은 깨닫는다 — 불꽃은 그 어느 것에도 화내지 않는다. 화를 낸다는 것은 더 나은 결과를 기대했다는 뜻이기 때문이다. 불꽃은 그저 점수를 매길 뿐이다. 가장 오래되고 가장 사적이지 않은 종류의 기억을, 지금까지 지녀온 다른 모든 빚 옆에 철해둔다." },
+      { count: 7,
+        title: "What the Debt Was For", titleJa: "その借りが何のためだったか", titleKo: "그 빚이 무엇을 위한 것이었는지",
+        en: "Seven times you've stopped and started again, and the fire finally shows its hand: the ledger was never about the days you missed. It's about proving you kept coming back anyway — the only entry that was ever going to matter, and the one it was patient enough to wait for.",
+        ja: "七度、あなたは止まってはまた始めた。炎はついに手の内を見せる——台帳はあなたが逃した日々のためのものでは、決してなかった。それは、あなたがそれでも戻り続けたことを証すためのものだ——最初から意味を持つはずだった唯一の記録であり、炎が辛抱強く待っていたものだ。",
+        ko: "일곱 번, 당신은 멈추었다가 다시 시작했다. 불꽃은 마침내 속내를 드러낸다 — 장부는 당신이 놓친 날들을 위한 것이 결코 아니었다. 그것은 당신이 그럼에도 계속 돌아왔음을 증명하기 위한 것이다 — 처음부터 의미를 가질 유일한 기록이었고, 불꽃이 끈기 있게 기다려온 것이다." }
+    ]
+  };
+
   function dateKey(offsetDays){
     var d = new Date();
     if(offsetDays) d.setDate(d.getDate() + offsetDays);
@@ -912,13 +979,13 @@
   // actually pay for moving to a different door.
   function useDailyTasks(accountId){
     var dbRef = useRef(null);
-    var _s = useState({ streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], resolvedFor:null });
+    var _s = useState({ streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], earthTaskTotal:0, hellBreakTotal:0, resolvedFor:null });
     var state = _s[0], setState = _s[1];
     var loaded = !accountId || state.resolvedFor === accountId;
 
     useEffect(function(){
       if(!accountId){
-        setState(function(s){ return Object.assign({}, s, { streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], resolvedFor:null }); });
+        setState(function(s){ return Object.assign({}, s, { streak:0, points:0, lastCompletedDate:null, unlockedVisions:[], earthTaskTotal:0, hellBreakTotal:0, resolvedFor:null }); });
         return;
       }
       var cancelled = false;
@@ -938,6 +1005,8 @@
             points: (found && found.points) || 0,
             lastCompletedDate: (found && found.lastCompletedDate) || null,
             unlockedVisions: (found && found.unlockedVisions) || [],
+            earthTaskTotal: (found && found.earthTaskTotal) || 0,
+            hellBreakTotal: (found && found.hellBreakTotal) || 0,
             resolvedFor: accountId
           });
         }
@@ -948,8 +1017,14 @@
     async function markDone(realmKey, today){
       if(!accountId) return { ok:false };
       var wasYesterday = state.lastCompletedDate === dateKey(-1);
+      // A break is a streak that existed and didn't carry over — not the
+      // first-ever completion (streak was 0) and not a same-day resubmit
+      // (lastCompletedDate already today).
+      var isBreak = state.streak > 0 && !wasYesterday && state.lastCompletedDate !== today;
       var nextStreak = wasYesterday ? state.streak + 1 : 1;
       var nextPoints = state.points + POINTS_PER_TASK;
+      var nextEarthTotal = state.earthTaskTotal + (realmKey === "earth" ? 1 : 0);
+      var nextHellBreakTotal = state.hellBreakTotal + (realmKey === "hell" && isBreak ? 1 : 0);
       var nextUnlocked = state.unlockedVisions.slice();
       var newVision = null;
       if(VISION_MILESTONES.indexOf(nextStreak) !== -1){
@@ -959,6 +1034,24 @@
           newVision = visionKey;
         }
       }
+      // Body Memory (Earth) — cumulative completions, so a broken streak
+      // never erases progress toward one of these.
+      if(realmKey === "earth" && FRAGMENT_MILESTONES.indexOf(nextEarthTotal) !== -1){
+        var fragKey = "earth:frag" + nextEarthTotal;
+        if(nextUnlocked.indexOf(fragKey) === -1){
+          nextUnlocked.push(fragKey);
+          newVision = newVision || fragKey;
+        }
+      }
+      // The Ledger (Hell) — the opposite trigger: unlocks on a *broken*
+      // streak, not a kept one.
+      if(realmKey === "hell" && isBreak && LEDGER_MILESTONES.indexOf(nextHellBreakTotal) !== -1){
+        var ledgerKey = "hell:ledger" + nextHellBreakTotal;
+        if(nextUnlocked.indexOf(ledgerKey) === -1){
+          nextUnlocked.push(ledgerKey);
+          newVision = newVision || ledgerKey;
+        }
+      }
       var ns = dbRef.current;
       if(ns){
         try{
@@ -966,14 +1059,38 @@
           // doc, so every field this doc holds has to be listed here or it
           // gets dropped, unlockedVisions included.
           await ns.doc("dailytasks/" + accountId).set({
-            realm: realmKey, streak: nextStreak, points: nextPoints, lastCompletedDate: today, unlockedVisions: nextUnlocked
+            realm: realmKey, streak: nextStreak, points: nextPoints, lastCompletedDate: today, unlockedVisions: nextUnlocked,
+            earthTaskTotal: nextEarthTotal, hellBreakTotal: nextHellBreakTotal
           });
         }catch(e){
           return { ok:false };
         }
       }
-      setState(function(s){ return Object.assign({}, s, { streak:nextStreak, points:nextPoints, lastCompletedDate:today, unlockedVisions:nextUnlocked }); });
+      setState(function(s){ return Object.assign({}, s, { streak:nextStreak, points:nextPoints, lastCompletedDate:today, unlockedVisions:nextUnlocked, earthTaskTotal:nextEarthTotal, hellBreakTotal:nextHellBreakTotal }); });
       return { ok:true, newVision: newVision };
+    }
+
+    // Heaven's one-time arrival vision — earned just by being there, not by
+    // any streak, so it can unlock the moment Heaven becomes your door
+    // (including retroactively, for an account already there before this
+    // shipped) rather than requiring days to pass first.
+    async function markArrival(realmKey){
+      var arrivalKey = realmKey + ":arrival";
+      if(state.unlockedVisions.indexOf(arrivalKey) !== -1) return { ok:true, already:true };
+      var nextUnlocked = state.unlockedVisions.concat([arrivalKey]);
+      var ns = dbRef.current;
+      if(ns && accountId){
+        try{
+          await ns.doc("dailytasks/" + accountId).set({
+            realm: realmKey, streak: state.streak, points: state.points, lastCompletedDate: state.lastCompletedDate,
+            unlockedVisions: nextUnlocked, earthTaskTotal: state.earthTaskTotal, hellBreakTotal: state.hellBreakTotal
+          });
+        }catch(e){
+          return { ok:false };
+        }
+      }
+      setState(function(s){ return Object.assign({}, s, { unlockedVisions: nextUnlocked }); });
+      return { ok:true, newVision: arrivalKey };
     }
 
     async function spend(amount){
@@ -991,7 +1108,7 @@
       return { ok:true };
     }
 
-    return { state: Object.assign({}, state, { loaded:loaded }), markDone: markDone, spend: spend };
+    return { state: Object.assign({}, state, { loaded:loaded }), markDone: markDone, spend: spend, markArrival: markArrival };
   }
 
   // Door-opening sound, synthesized entirely with the Web Audio API — no
@@ -2868,6 +2985,26 @@
     );
   }
 
+  // Shared renderer for a single vision-shaped item (used by the day-streak
+  // ladder below and by the three extra, differently-triggered unlocks:
+  // Heaven's arrival, Earth's Body Memory fragments, Hell's Ledger).
+  function extraVisionItem(itemKey, dayLabel, item, unlocked){
+    return h("div", { key: itemKey, className:"vision-item" + (unlocked ? " unlocked" : " locked") },
+      h("span", { className:"vision-day" }, dayLabel),
+      unlocked
+        ? [
+            h("h3", { key:"t" }, item.title),
+            h(Sub, { key:"ts", ja:item.titleJa, ko:item.titleKo }),
+            h("p", { key:"b" }, item.en),
+            h(Sub, { key:"bs", ja:item.ja, ko:item.ko })
+          ]
+        : [
+            h("h3", { key:"t" }, "Not yet reached"),
+            h(Sub, { key:"ts", ja:"まだ届いていない", ko:"아직 닿지 않았다" })
+          ]
+    );
+  }
+
   // Milestone-vision journal: one section per realm's ladder of streak
   // milestones (see VISION_MILESTONES). Unlocked entries show their full
   // text permanently; locked ones stay dimmed teasers. Shows every realm,
@@ -2899,22 +3036,39 @@
                 if(!v) return null;
                 var key = d.key + ":" + day;
                 var unlocked = props.unlockedVisions.indexOf(key) !== -1;
-                return h("div", { key: key, className:"vision-item" + (unlocked ? " unlocked" : " locked") },
-                  h("span", { className:"vision-day" }, "day " + day),
-                  unlocked
-                    ? [
-                        h("h3", { key:"t" }, v.title),
-                        h(Sub, { key:"ts", ja:v.titleJa, ko:v.titleKo }),
-                        h("p", { key:"b" }, v.en),
-                        h(Sub, { key:"bs", ja:v.ja, ko:v.ko })
-                      ]
-                    : [
-                        h("h3", { key:"t" }, "Not yet reached"),
-                        h(Sub, { key:"ts", ja:"まだ届いていない", ko:"아직 닿지 않았다" })
-                      ]
-                );
+                return extraVisionItem(key, "day " + day, v, unlocked);
               })
-            )
+            ),
+            d.key === "heaven" ? h("div", { className:"vision-list", style:{ marginTop:"10px" } },
+              extraVisionItem(
+                "heaven:arrival", "on arrival", ARRIVAL_VISIONS.heaven,
+                props.unlockedVisions.indexOf("heaven:arrival") !== -1
+              )
+            ) : null,
+            d.key === "earth" ? h(React.Fragment, null,
+              h("span", { className:"field-label", style:{ display:"block", marginTop:"16px" } },
+                "Body Memory  ·  体の記憶  ·  몸의 기억"),
+              h("div", { className:"vision-list" },
+                FRAGMENTS.earth.map(function(f){
+                  var key = "earth:frag" + f.count;
+                  var unlocked = props.unlockedVisions.indexOf(key) !== -1;
+                  var label = unlocked ? (f.count + " tasks") : (f.count + " tasks  ·  " + (props.earthTaskTotal || 0) + "/" + f.count);
+                  return extraVisionItem(key, label, f, unlocked);
+                })
+              )
+            ) : null,
+            d.key === "hell" ? h(React.Fragment, null,
+              h("span", { className:"field-label", style:{ display:"block", marginTop:"16px" } },
+                "The Ledger  ·  台帳  ·  장부"),
+              h("div", { className:"vision-list" },
+                LEDGER.hell.map(function(l){
+                  var key = "hell:ledger" + l.count;
+                  var unlocked = props.unlockedVisions.indexOf(key) !== -1;
+                  var label = unlocked ? (l.count === 1 ? "1 break" : (l.count + " breaks")) : (l.count + " breaks  ·  " + (props.hellBreakTotal || 0) + "/" + l.count);
+                  return extraVisionItem(key, label, l, unlocked);
+                })
+              )
+            ) : null
           );
         })
       ),
@@ -2983,6 +3137,8 @@
         key: "visions-" + props.accountId,
         doorKey: key,
         unlockedVisions: props.unlockedVisions,
+        earthTaskTotal: props.earthTaskTotal,
+        hellBreakTotal: props.hellBreakTotal,
         onBack: props.onBackToCharacter
       });
     }else if(props.gamePhase === "tasks"){
@@ -3131,6 +3287,25 @@
         }catch(e){}
       })();
     }, []);
+
+    // Heaven's arrival vision isn't earned by a streak — it unlocks the
+    // moment Heaven is this account's door, so this checks on every render
+    // where that's true and fires once (markArrival itself is a no-op once
+    // the key's already in unlockedVisions). Covers both a visitor freshly
+    // choosing Heaven and one who already lived there before this shipped.
+    useEffect(function(){
+      if(!account || !dailyTasks.state.loaded) return;
+      if(doors.state.myChoice !== "heaven") return;
+      if(dailyTasks.state.unlockedVisions.indexOf("heaven:arrival") !== -1) return;
+      var cancelled = false;
+      dailyTasks.markArrival("heaven").then(function(result){
+        if(!cancelled && result && result.ok && !result.already){
+          trackEvent("unlock_vision", { vision: result.newVision });
+          setHasNewVision(true);
+        }
+      });
+      return function(){ cancelled = true; };
+    }, [account, doors.state.myChoice, dailyTasks.state.loaded, dailyTasks.state.unlockedVisions]);
 
     function toggleSound(){
       var next = !muted;
@@ -3348,6 +3523,8 @@
         todaysTask: doors.state.myChoice ? taskOfTheDay(doors.state.myChoice) : null,
         dailyTasksState: dailyTasks.state,
         unlockedVisions: dailyTasks.state.unlockedVisions,
+        earthTaskTotal: dailyTasks.state.earthTaskTotal,
+        hellBreakTotal: dailyTasks.state.hellBreakTotal,
         hasNewVision: hasNewVision,
         onSatisfied: handleSatisfied,
         onEscape: handleEscape,
