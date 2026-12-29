@@ -816,7 +816,7 @@
   // your current door earns that realm's vision for that day, permanently
   // (see unlockedVisions in useDailyTasks) — the first threads of an
   // actual story for a game that's otherwise just daily-habit mechanics.
-  var VISION_MILESTONES = [3, 7, 30];
+  var VISION_MILESTONES = [3, 7, 30, 60];
 
   var VISIONS = {
     heaven: [
@@ -834,7 +834,12 @@
         title: "What the Light Keeps", titleJa: "光が保つもの", titleKo: "빛이 간직하는 것",
         en: "Thirty days, and the light finally answers the question you stopped asking out loud: it isn't judging you, because it's already decided. What you did with these thirty days is filed somewhere you can't see, kept the way everything here is kept — gently, permanently, without comment.",
         ja: "三十日が経ち、光はついに、あなたがもう口に出すのをやめた問いに答える——裁いていないのは、すでに決めているからだ。この三十日間あなたが何をしたかは、見えない場所に記録されている。ここにあるすべてと同じように、静かに、永遠に、何も言わずに保たれている。",
-        ko: "서른 날이 지나고, 빛은 마침내 당신이 더 이상 소리 내어 묻지 않게 된 질문에 답한다 — 심판하지 않는 것은, 이미 결정했기 때문이다. 이 서른 날 동안 당신이 한 일은 보이지 않는 곳에 기록된다. 이곳의 모든 것이 그러하듯, 조용히, 영원히, 아무 말 없이 간직된 채로." }
+        ko: "서른 날이 지나고, 빛은 마침내 당신이 더 이상 소리 내어 묻지 않게 된 질문에 답한다 — 심판하지 않는 것은, 이미 결정했기 때문이다. 이 서른 날 동안 당신이 한 일은 보이지 않는 곳에 기록된다. 이곳의 모든 것이 그러하듯, 조용히, 영원히, 아무 말 없이 간직된 채로." },
+      { day: 60,
+        title: "The Gate Has a Name", titleJa: "名前のある門", titleKo: "이름을 가진 문",
+        en: "Sixty days, and you finally place the seam from the first week: it is the gate, the one standing half-built in the room they let you wander, propped in front of a finished sky that was painted before you ever arrived. You spent this long assuming the room was unfinished. Tonight the light corrects you, gently, the way it corrects everything — the room is exactly as finished as it will ever be. Only the gate still has work left, and only because you haven't walked through it yet.",
+        ja: "六十日が経ち、あなたはようやく、最初の週に見つけた継ぎ目の正体に気づく——それはあなたが歩き回ることを許されたあの部屋に、半分だけ建てられたまま立っているあの門だった。その門の向こうには、あなたが来るよりも前に描き上げられていた、完成した空が据えられている。あなたはこれまでずっと、その部屋が未完成なのだと思い込んでいた。今夜、光はそっとあなたを正す。いつもそうするように——あの部屋は、これから先もずっと、今と同じだけ完成している。まだ手の残っている場所があるとすれば、それは門だけだ。なぜなら、あなたはまだその門をくぐっていないから。",
+        ko: "예순 날이 지나, 당신은 마침내 첫째 주에 발견했던 그 이음매의 정체를 알아챈다 — 그것은 당신이 거닐도록 허락받은 그 방 안에, 반쯤 지어진 채 서 있는 바로 그 문이었다. 그 문 너머에는 당신이 도착하기도 전에 이미 완성되어 그려진 하늘이 세워져 있다. 당신은 그동안 줄곧 그 방이 미완성이라고 생각해왔다. 오늘 밤, 빛은 늘 그래왔듯 조용히 당신을 바로잡는다 — 그 방은 앞으로도 영원히, 지금만큼만 완성될 것이다. 아직 할 일이 남은 곳이 있다면 그것은 문뿐이다. 왜냐하면, 당신은 아직 그 문을 지나지 않았기 때문이다." }
     ],
     earth: [
       { day: 3,
@@ -851,7 +856,12 @@
         title: "The Soil Remembers Too", titleJa: "土もまた覚えている", titleKo: "흙도 기억한다",
         en: "Thirty days, and you finally understand what \"starting over\" actually meant: not a blank page, but a used one, scraped almost clean. The soil forgives slowly because it forgets slower still — and somewhere under everything you've built this month, the last life is still faintly readable, if you dig.",
         ja: "三十日が経ち、あなたはようやく「やり直す」という言葉の本当の意味を理解する——白紙ではなく、ほとんどきれいに削られた、使用済みの紙なのだと。土がゆっくり赦すのは、それ以上にゆっくり忘れるからだ。そして今月あなたが築いたものの下には、掘れば読み取れるほど、前の生がまだかすかに残っている。",
-        ko: "서른 날이 지나고, 당신은 마침내 '다시 시작한다'는 말의 진짜 의미를 이해한다 — 백지가 아니라, 거의 깨끗하게 긁어낸, 이미 쓰였던 종이라는 것을. 흙이 천천히 용서하는 것은, 그보다 더 천천히 잊기 때문이다. 그리고 이번 달 당신이 쌓아온 모든 것 아래에는, 파보면 읽힐 만큼, 지난 삶이 아직 희미하게 남아 있다." }
+        ko: "서른 날이 지나고, 당신은 마침내 '다시 시작한다'는 말의 진짜 의미를 이해한다 — 백지가 아니라, 거의 깨끗하게 긁어낸, 이미 쓰였던 종이라는 것을. 흙이 천천히 용서하는 것은, 그보다 더 천천히 잊기 때문이다. 그리고 이번 달 당신이 쌓아온 모든 것 아래에는, 파보면 읽힐 만큼, 지난 삶이 아직 희미하게 남아 있다." },
+      { day: 60,
+        title: "The Row That Doesn't Match", titleJa: "合わない畝", titleKo: "어울리지 않는 이랑",
+        en: "Sixty days, and you finally dig where the soil told you to, at day thirty — down past the layer that still smelled like the life before yours. What you find isn't a name or a face, just a single row planted different from all the others around it, the color slightly wrong, like someone before you made one choice they refused to make the same way twice. The soil doesn't say if that row grew into you. It just leaves the row there, for you to decide.",
+        ja: "六十日が経ち、あなたはついに三十日目に土が告げた場所を掘る——以前の生の匂いがまだ残る層より、さらに下へ。見つかるのは名前でも顔でもなく、周りのすべてと違う色に植えられた、たった一列の畝だけだった。まるで以前の誰かが、同じようには二度と選びたくなかった選択を、一つだけしたかのように。土は、その畝があなたへと育ったのかどうかは教えてくれない。ただその畝を、あなたが決めるためにそこに残しておくだけだ。",
+        ko: "예순 날이 지나, 당신은 마침내 서른째 날 흙이 알려준 곳을 판다 — 이전 삶의 냄새가 아직 남아 있던 층보다 더 아래로. 발견한 것은 이름도 얼굴도 아니라, 주변의 모든 것과 다른 색으로 심긴 단 하나의 이랑뿐이었다. 마치 이전의 누군가가, 똑같은 방식으로는 두 번 다시 선택하고 싶지 않았던 선택을 한 번 했던 것처럼. 흙은 그 이랑이 자라서 당신이 되었는지는 말해주지 않는다. 그저 당신이 결정할 수 있도록, 그 이랑을 그 자리에 남겨둘 뿐이다." }
     ],
     hell: [
       { day: 3,
@@ -868,7 +878,12 @@
         title: "What Burns Off Last", titleJa: "最後に燃え尽きるもの", titleKo: "마지막에 타 없어지는 것",
         en: "Thirty days in the fire, and most of what you carried in has burned away — the excuses first, then the reasons, then the story you told yourself about both. What's left, thirty days clean of all of it, turns out to be smaller than you feared and harder to look at than you expected.",
         ja: "炎の中で三十日、あなたが持ち込んだもののほとんどは燃え尽きた——まず言い訳が、次に理由が、そして両方について自分に語っていた物語が。すべてが燃え尽きた後、三十日分きれいになって残ったものは、恐れていたよりも小さく、予想していたよりも直視しにくいものだった。",
-        ko: "불 속에서 서른 날, 당신이 가지고 들어온 것 대부분이 타 없어졌다 — 먼저 변명이, 다음엔 이유가, 그리고 그 둘에 대해 스스로에게 들려주던 이야기가. 서른 날 만에 그 모든 것에서 벗어나 남은 것은, 두려워했던 것보다 작고, 예상했던 것보다 마주보기 어려운 것이었다." }
+        ko: "불 속에서 서른 날, 당신이 가지고 들어온 것 대부분이 타 없어졌다 — 먼저 변명이, 다음엔 이유가, 그리고 그 둘에 대해 스스로에게 들려주던 이야기가. 서른 날 만에 그 모든 것에서 벗어나 남은 것은, 두려워했던 것보다 작고, 예상했던 것보다 마주보기 어려운 것이었다." },
+      { day: 60,
+        title: "The Voice Answers Back", titleJa: "声が答える", titleKo: "목소리가 대답하다",
+        en: "Sixty days clean of the excuses, and the voice from the seventh day speaks again — except now it isn't asking to be heard, it's answering something you asked without meaning to. It doesn't sound like judgment. It sounds relieved, the way you'd sound if someone finally let you finish a sentence you'd been carrying for years. You still don't know whose voice it is. You're starting to suspect you don't need to.",
+        ja: "言い訳から六十日間清められた頃、七日目に聞こえたあの声が再び話しかけてくる——だが今度は、聞いてほしいと求めているのではない。あなたが無意識に投げかけた何かに、答えているのだ。それは裁きのようには聞こえない。何年も抱え続けてきた一文を、ようやく誰かに最後まで言わせてもらえたときのような、安堵した響きがある。あなたはまだ、それが誰の声なのか分からない。ただ、それを知る必要はもうないのかもしれないと思い始めている。",
+        ko: "변명으로부터 예순 날을 벗어난 지금, 일곱째 날 들려왔던 그 목소리가 다시 말을 건다 — 하지만 이번엔 들어달라고 청하는 것이 아니다. 당신이 의식하지 못한 채 던진 무언가에 대답하고 있는 것이다. 심판처럼 들리지 않는다. 몇 년을 품어온 한 문장을 마침내 끝까지 말하도록 허락받은 사람의 목소리처럼, 안도하는 소리로 들린다. 당신은 여전히 그것이 누구의 목소리인지 알지 못한다. 다만 이제는 그것을 알 필요가 없을지도 모른다고 생각하기 시작한다." }
     ]
   };
 
