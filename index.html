@@ -816,7 +816,7 @@
   // your current door earns that realm's vision for that day, permanently
   // (see unlockedVisions in useDailyTasks) — the first threads of an
   // actual story for a game that's otherwise just daily-habit mechanics.
-  var VISION_MILESTONES = [3, 7, 30];
+  var VISION_MILESTONES = [3, 7, 30, 60];
 
   var VISIONS = {
     heaven: [
@@ -834,7 +834,12 @@
         title: "What the Light Keeps", titleJa: "光が保つもの", titleKo: "빛이 간직하는 것",
         en: "Thirty days, and the light finally answers the question you stopped asking out loud: it isn't judging you, because it's already decided. What you did with these thirty days is filed somewhere you can't see, kept the way everything here is kept — gently, permanently, without comment.",
         ja: "三十日が経ち、光はついに、あなたがもう口に出すのをやめた問いに答える——裁いていないのは、すでに決めているからだ。この三十日間あなたが何をしたかは、見えない場所に記録されている。ここにあるすべてと同じように、静かに、永遠に、何も言わずに保たれている。",
-        ko: "서른 날이 지나고, 빛은 마침내 당신이 더 이상 소리 내어 묻지 않게 된 질문에 답한다 — 심판하지 않는 것은, 이미 결정했기 때문이다. 이 서른 날 동안 당신이 한 일은 보이지 않는 곳에 기록된다. 이곳의 모든 것이 그러하듯, 조용히, 영원히, 아무 말 없이 간직된 채로." }
+        ko: "서른 날이 지나고, 빛은 마침내 당신이 더 이상 소리 내어 묻지 않게 된 질문에 답한다 — 심판하지 않는 것은, 이미 결정했기 때문이다. 이 서른 날 동안 당신이 한 일은 보이지 않는 곳에 기록된다. 이곳의 모든 것이 그러하듯, 조용히, 영원히, 아무 말 없이 간직된 채로." },
+      { day: 60,
+        title: "Through the Seam", titleJa: "継ぎ目の向こう側", titleKo: "이음매 너머",
+        en: "Sixty days, and the seam you found at the seventh stops pretending to be decoration — it opens, just wide enough to look through, not wide enough to walk. On the other side: more light, and in it, shapes that move like people who are still waiting for their own seventh day. Nobody told you this was the door behind the door. You're starting to understand why.",
+        ja: "六十日、七日目に見つけたあの継ぎ目は、もう装飾のふりをやめる——ちょうど覗けるだけの幅に開くが、通り抜けられるほどではない。向こう側には、さらなる光があり、その中に、まだ自分自身の七日目を待っている人々のように動く形がある。これが「扉の奥の扉」だったとは、誰も教えてくれなかった。なぜなのか、あなたは少しずつ分かり始めている。",
+        ko: "예순 날이 지나, 일곱째 날에 발견했던 그 이음매는 더 이상 장식인 척하지 않는다 — 들여다볼 수 있을 만큼만, 지나갈 수는 없을 만큼만 열린다. 그 너머에는 더 많은 빛이 있고, 그 속에는 아직 자신의 일곱째 날을 기다리고 있는 사람들처럼 움직이는 형체들이 있다. 이것이 '문 뒤의 문'이었다는 것을, 아무도 알려주지 않았다. 왜인지, 당신은 서서히 이해하기 시작한다." }
     ],
     earth: [
       { day: 3,
@@ -851,7 +856,12 @@
         title: "The Soil Remembers Too", titleJa: "土もまた覚えている", titleKo: "흙도 기억한다",
         en: "Thirty days, and you finally understand what \"starting over\" actually meant: not a blank page, but a used one, scraped almost clean. The soil forgives slowly because it forgets slower still — and somewhere under everything you've built this month, the last life is still faintly readable, if you dig.",
         ja: "三十日が経ち、あなたはようやく「やり直す」という言葉の本当の意味を理解する——白紙ではなく、ほとんどきれいに削られた、使用済みの紙なのだと。土がゆっくり赦すのは、それ以上にゆっくり忘れるからだ。そして今月あなたが築いたものの下には、掘れば読み取れるほど、前の生がまだかすかに残っている。",
-        ko: "서른 날이 지나고, 당신은 마침내 '다시 시작한다'는 말의 진짜 의미를 이해한다 — 백지가 아니라, 거의 깨끗하게 긁어낸, 이미 쓰였던 종이라는 것을. 흙이 천천히 용서하는 것은, 그보다 더 천천히 잊기 때문이다. 그리고 이번 달 당신이 쌓아온 모든 것 아래에는, 파보면 읽힐 만큼, 지난 삶이 아직 희미하게 남아 있다." }
+        ko: "서른 날이 지나고, 당신은 마침내 '다시 시작한다'는 말의 진짜 의미를 이해한다 — 백지가 아니라, 거의 깨끗하게 긁어낸, 이미 쓰였던 종이라는 것을. 흙이 천천히 용서하는 것은, 그보다 더 천천히 잊기 때문이다. 그리고 이번 달 당신이 쌓아온 모든 것 아래에는, 파보면 읽힐 만큼, 지난 삶이 아직 희미하게 남아 있다." },
+      { day: 60,
+        title: "A Hand That Isn't Yours, Writing", titleJa: "あなたのものではない手が、書く", titleKo: "당신의 것이 아닌 손이, 쓰다",
+        en: "Sixty days, and you finally dig far enough to find it: not just a trace of the last life, but a message, scratched into something too deep to be an accident. You can't read all of it — the soil has worn down whatever language it was — but one part survives clean enough to understand. It says: I left this for whoever came next. It means you.",
+        ja: "六十日が経ち、あなたはついに十分深く掘り、それを見つける——前の生の痕跡だけでなく、偶然とは思えないほど深いところに刻まれたメッセージを。すべては読めない——土がその言語を摩耗させてしまった——が、一部分だけはきれいに残り、理解できる。そこにはこう書かれている——これは次に来る者のために残した、と。それはあなたのことだ。",
+        ko: "예순 날이 지나, 당신은 마침내 충분히 깊이 파서 그것을 찾아낸다 — 지난 삶의 흔적뿐 아니라, 우연이라기엔 너무 깊은 곳에 새겨진 메시지를. 전부 읽을 수는 없다 — 흙이 그 언어를 닳아 없앴다 — 하지만 한 부분만은 온전히 남아 이해할 수 있다. 거기엔 이렇게 적혀 있다: 다음에 올 사람을 위해 이것을 남긴다고. 그건 바로 당신을 뜻한다." }
     ],
     hell: [
       { day: 3,
@@ -868,7 +878,12 @@
         title: "What Burns Off Last", titleJa: "最後に燃え尽きるもの", titleKo: "마지막에 타 없어지는 것",
         en: "Thirty days in the fire, and most of what you carried in has burned away — the excuses first, then the reasons, then the story you told yourself about both. What's left, thirty days clean of all of it, turns out to be smaller than you feared and harder to look at than you expected.",
         ja: "炎の中で三十日、あなたが持ち込んだもののほとんどは燃え尽きた——まず言い訳が、次に理由が、そして両方について自分に語っていた物語が。すべてが燃え尽きた後、三十日分きれいになって残ったものは、恐れていたよりも小さく、予想していたよりも直視しにくいものだった。",
-        ko: "불 속에서 서른 날, 당신이 가지고 들어온 것 대부분이 타 없어졌다 — 먼저 변명이, 다음엔 이유가, 그리고 그 둘에 대해 스스로에게 들려주던 이야기가. 서른 날 만에 그 모든 것에서 벗어나 남은 것은, 두려워했던 것보다 작고, 예상했던 것보다 마주보기 어려운 것이었다." }
+        ko: "불 속에서 서른 날, 당신이 가지고 들어온 것 대부분이 타 없어졌다 — 먼저 변명이, 다음엔 이유가, 그리고 그 둘에 대해 스스로에게 들려주던 이야기가. 서른 날 만에 그 모든 것에서 벗어나 남은 것은, 두려워했던 것보다 작고, 예상했던 것보다 마주보기 어려운 것이었다." },
+      { day: 60,
+        title: "Cold Enough To See By", titleJa: "見えるほどに冷たい", titleKo: "보일 만큼 차가운",
+        en: "Sixty days, and for one moment the fire goes quiet enough that you can hear yourself think, and what's left of you — smaller now, aimed-at rather than burned — looks almost like something worth keeping. The voice from the seventh day speaks again, only this time it isn't asking to be heard. It's asking if you're ready to listen back.",
+        ja: "六十日が経ち、一瞬だけ炎が静まり、自分の考えが聞こえるほどになる。残ったあなた自身は——今はもっと小さく、焼かれるというより狙われているようで——ほとんど、残す価値のある何かのように見える。七日目のあの声が再び語りかける。ただ今度は、聞いてほしいと頼んでいるのではない。あなたの方が、聞き返す準備ができているかと尋ねているのだ。",
+        ko: "예순 날이 지나, 한순간 불꽃이 잠잠해져 자신의 생각을 들을 수 있을 만큼 조용해진다. 남은 당신 자신은 — 이제 더 작아졌고, 태워진다기보다 겨냥당하는 쪽에 가까운 — 거의 간직할 가치가 있는 무언가처럼 보인다. 일곱째 날의 그 목소리가 다시 말을 건넨다. 다만 이번엔 들어달라고 청하는 것이 아니다. 이번엔 당신이 되돌아 들을 준비가 되었는지를 묻는다." }
     ]
   };
 
